@@ -1,0 +1,31 @@
+# Exclude specific files
+.DS_Store
+.cursorindexingignore
+*.jsonl
+*.json
+*.sh
+*.txt
+
+# Exclude directories not wanted
+.claude/
+.vscode/
+agents-backup/
+cache/
+commands-backup/
+custom-prompts/
+debug/
+file-history/
+ide/
+mcp/
+plans/
+powerline/
+projects/
+prompts/
+resource-packs/
+scripts/
+session-env/
+settings/
+shell-snapshots/
+statsig/
+system-prompts/
+todos/
