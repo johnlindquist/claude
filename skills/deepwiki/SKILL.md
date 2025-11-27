@@ -3,7 +3,7 @@ name: deepwiki
 description: "Use this skill when investigating open-source GitHub repositories, libraries, or frameworks. Activate when user asks about how a library works, its architecture, API patterns, or best practices. Triggered by questions like 'how does X library work', 'explain the architecture of Y', 'what's the pattern for Z in this framework'. Uses lootbox deepwiki tools to fetch AI-powered documentation insights."
 ---
 
-@~/.claude/lootbox-debug.md
+
 
 # DeepWiki Research Skill (Code-Mode)
 

@@ -3,7 +3,7 @@ name: gemini-think
 description: Deep project analysis and reasoning using Gemini Pro's 1M context window. Reads actual project files to analyze architecture, plan implementations, evaluate options, trace flows, and reason through complex problems with real code context.
 ---
 
-@~/.claude/lootbox-debug.md
+
 
 # Gemini Think Skill (Code-Mode)
 

@@ -3,8 +3,6 @@ name: chrome-devtools
 description: Control and inspect Chrome browser using Chrome DevTools Protocol - navigate pages, debug network requests, analyze performance, take screenshots, interact with elements, and automate browser tasks.
 ---
 
-@~/.claude/lootbox-debug.md
-
 # Chrome DevTools Skill (Code-Mode)
 
 Complete Chrome browser automation and debugging using the Chrome DevTools Protocol. This skill provides access to all Chrome DevTools capabilities for web development, testing, and debugging tasks via lootbox code-mode tools.

@@ -15,3 +15,7 @@
 Pattern: `Skill("name")` → skill loads → use documented tools
 
 @~/.claude/skills-rules.md
+
+## Debugging Tools
+
+@~/.claude/lootbox-debug.md

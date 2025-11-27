@@ -3,7 +3,7 @@ name: gemini-research
 description: Leverage Gemini Pro's 1M context window AND superior web search capabilities for deep research, current information, summarization, and analysis. Use for web searches, news lookups, large file analysis, complex reasoning, and research tasks.
 ---
 
-@~/.claude/lootbox-debug.md
+
 
 # Gemini Research Skill (Code-Mode)
 

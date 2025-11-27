@@ -1,125 +1,340 @@
 ---
 name: tmux
-description: "Remote control tmux sessions for interactive CLIs (python, gdb, etc.) by sending keystrokes and scraping pane output."
-license: Vibecoded
+description: "Programmatic control of tmux sessions for parallel task observation. Create, manage, and orchestrate multiple terminal sessions. Use when running tasks in parallel, monitoring long-running processes, or managing interactive CLIs."
 ---
 
-# tmux Skill
 
-Use tmux as a programmable terminal multiplexer for interactive work. Works on Linux and macOS with stock tmux; avoid custom config by using a private socket.
 
-## Quickstart (isolated socket)
+# Tmux Skill
 
-```bash
-SOCKET_DIR=${CLAUDE_TMUX_SOCKET_DIR:-${TMPDIR:-/tmp}/claude-tmux-sockets}  # dedicated claude socket dir only
-mkdir -p "$SOCKET_DIR"
-SOCKET="$SOCKET_DIR/claude.sock"                                          # never drop -S to the default tmux socket
-SESSION=claude-python                                                     # slug-like names; avoid spaces
-tmux -S "$SOCKET" new -d -s "$SESSION" -n shell
-tmux -S "$SOCKET" send-keys -t "$SESSION":0.0 -- 'python3 -q' Enter
-tmux -S "$SOCKET" capture-pane -p -J -t "$SESSION":0.0 -S -200  # watch output
+Programmatically control tmux sessions to run and observe tasks in parallel. A master AI agent can orchestrate multiple sessions, send commands, and capture output - perfect for parallel builds, tests, or monitoring.
 
-# Safe cleanup: refuse to kill anything outside the claude socket dir
-case "$SOCKET" in
-  "${CLAUDE_TMUX_SOCKET_DIR:-${TMPDIR:-/tmp}/claude-tmux-sockets}"/*) tmux -S "$SOCKET" kill-session -t "$SESSION" ;;
-  *) echo "Refusing to kill non-claude tmux socket: $SOCKET" >&2 ;;
-esac
+## When to Use This Skill
+
+- Running multiple tasks in parallel (builds, tests, deployments)
+- Monitoring long-running processes
+- Orchestrating multiple agents working simultaneously
+- Interactive CLI control (Python REPL, debuggers, etc.)
+- Visual observation of parallel work
+
+**Trigger phrases:** "run in parallel", "tmux", "multiple terminals", "watch output", "parallel tasks", "monitor session"
+
+## Lootbox Code-Mode Tools
+
+### Session Management
+
+#### create_session
+```
+Tool: mcp__lootbox__tmux__create_session
+Args:
+  - session_name: string (required) - Alphanumeric name (e.g., "agent-1", "build-task")
+  - window_name: string (optional, default: "main") - Name for initial window
+  - start_command: string (optional) - Command to run when session starts
+  - working_dir: string (optional) - Working directory for the session
+  - socket_path: string (optional) - Custom socket path
+  - visible: boolean (optional, default: true) - Open in a new terminal window
+```
+Create a new tmux session. **By default opens in a visible terminal window** using iTerm2 or Terminal.app.
+
+#### attach_session
+```
+Tool: mcp__lootbox__tmux__attach_session
+Args:
+  - session_name: string (required) - Session to attach to
+  - socket_path: string (optional) - Custom socket path
+```
+Open an existing session in a new visible terminal window.
+
+#### list_sessions
+```
+Tool: mcp__lootbox__tmux__list_sessions
+Args:
+  - socket_path: string (optional) - Custom socket path
+  - filter: string (optional) - Filter session names
+```
+List all active sessions with status.
+
+#### kill_session
+```
+Tool: mcp__lootbox__tmux__kill_session
+Args:
+  - session_name: string (required) - Session to kill
+  - socket_path: string (optional) - Custom socket path
+```
+Close a specific session.
+
+#### kill_all_sessions
+```
+Tool: mcp__lootbox__tmux__kill_all_sessions
+Args:
+  - socket_path: string (optional) - Custom socket path
+```
+Clean up all claude-managed sessions.
+
+### Command Execution
+
+#### send_keys
+```
+Tool: mcp__lootbox__tmux__send_keys
+Args:
+  - session_name: string (required) - Target session
+  - keys: string (required) - Keys or command to send
+  - literal: boolean (optional, default: false) - Send literally, no interpretation
+  - enter: boolean (optional, default: true) - Append Enter key
+  - target: string (optional, default: "0.0") - Window.pane target
+  - socket_path: string (optional) - Custom socket path
+```
+Send commands or keystrokes to a session.
+
+#### send_control_key
+```
+Tool: mcp__lootbox__tmux__send_control_key
+Args:
+  - session_name: string (required) - Target session
+  - control_key: string (required) - Key to send (e.g., "C-c", "C-d", "Escape")
+  - target: string (optional) - Window.pane target
+  - socket_path: string (optional) - Custom socket path
+```
+Send control sequences (interrupt, EOF, etc.).
+
+### Output Capture
+
+#### capture_output
+```
+Tool: mcp__lootbox__tmux__capture_output
+Args:
+  - session_name: string (required) - Target session
+  - lines: number (optional, default: 200) - History lines to capture
+  - target: string (optional) - Window.pane target
+  - socket_path: string (optional) - Custom socket path
+```
+Capture current output from a pane.
+
+#### wait_for_text
+```
+Tool: mcp__lootbox__tmux__wait_for_text
+Args:
+  - session_name: string (required) - Target session
+  - pattern: string (required) - Regex pattern to wait for
+  - timeout_seconds: number (optional, default: 30) - Timeout
+  - poll_interval: number (optional, default: 0.5) - Poll interval
+  - lines: number (optional, default: 1000) - History lines to search
+  - target: string (optional) - Window.pane target
+  - socket_path: string (optional) - Custom socket path
+```
+Wait for specific text/pattern to appear.
+
+### Window/Pane Management
+
+#### create_window
+```
+Tool: mcp__lootbox__tmux__create_window
+Args:
+  - session_name: string (required) - Target session
+  - window_name: string (required) - Name for new window
+  - start_command: string (optional) - Command to run
+  - socket_path: string (optional) - Custom socket path
+```
+Create a new window in a session.
+
+#### split_pane
+```
+Tool: mcp__lootbox__tmux__split_pane
+Args:
+  - session_name: string (required) - Target session
+  - direction: "horizontal" | "vertical" (required) - Split direction
+  - target: string (optional) - Window.pane to split
+  - start_command: string (optional) - Command for new pane
+  - socket_path: string (optional) - Custom socket path
+```
+Split a pane horizontally or vertically.
+
+#### list_panes
+```
+Tool: mcp__lootbox__tmux__list_panes
+Args:
+  - session_name: string (required) - Target session
+  - socket_path: string (optional) - Custom socket path
+```
+List all panes in a session.
+
+### Utility
+
+#### get_info
+```
+Tool: mcp__lootbox__tmux__get_info
+Args:
+  - socket_path: string (optional) - Custom socket path
+```
+Get socket info and server status.
+
+#### run_and_wait
+```
+Tool: mcp__lootbox__tmux__run_and_wait
+Args:
+  - session_name: string (required) - Session name
+  - command: string (required) - Command to run
+  - completion_pattern: string (optional, default: "\\$\\s*$") - Pattern indicating done
+  - timeout_seconds: number (optional, default: 300) - Timeout
+  - working_dir: string (optional) - Working directory
+  - socket_path: string (optional) - Custom socket path
+  - visible: boolean (optional, default: true) - Open in a visible terminal window
+```
+Run a command and wait for completion. Great for builds/tests. **Opens in visible window by default.**
+
+---
+
+## Example Workflows
+
+### Parallel Build Tasks
+
+```typescript
+// Create sessions for parallel builds
+await mcp__lootbox__tmux__create_session({
+  session_name: "build-frontend",
+  working_dir: "/project/frontend",
+  start_command: "npm run build"
+});
+
+await mcp__lootbox__tmux__create_session({
+  session_name: "build-backend",
+  working_dir: "/project/backend",
+  start_command: "cargo build --release"
+});
+
+// Monitor progress
+await mcp__lootbox__tmux__wait_for_text({
+  session_name: "build-frontend",
+  pattern: "Build complete|error",
+  timeout_seconds: 120
+});
 ```
 
-After starting a session ALWAYS tell the user how to monitor the session by giving them a command to copy paste:
+### Interactive Python Session
+
+```typescript
+// Create session with Python REPL
+await mcp__lootbox__tmux__create_session({
+  session_name: "python-repl",
+  start_command: "PYTHON_BASIC_REPL=1 python3 -q"
+});
+
+// Wait for prompt
+await mcp__lootbox__tmux__wait_for_text({
+  session_name: "python-repl",
+  pattern: "^>>>",
+  timeout_seconds: 10
+});
+
+// Send code
+await mcp__lootbox__tmux__send_keys({
+  session_name: "python-repl",
+  keys: "print('Hello from Python!')",
+  literal: true
+});
+
+// Capture output
+const result = await mcp__lootbox__tmux__capture_output({
+  session_name: "python-repl"
+});
+```
+
+### Run Tests in Parallel
+
+```typescript
+// Run multiple test suites
+const suites = ["unit", "integration", "e2e"];
+
+for (const suite of suites) {
+  await mcp__lootbox__tmux__create_session({
+    session_name: `test-${suite}`,
+    start_command: `npm run test:${suite}`
+  });
+}
+
+// Wait for all to complete
+for (const suite of suites) {
+  await mcp__lootbox__tmux__wait_for_text({
+    session_name: `test-${suite}`,
+    pattern: "Tests:.*passed|failed",
+    timeout_seconds: 300
+  });
+
+  const output = await mcp__lootbox__tmux__capture_output({
+    session_name: `test-${suite}`
+  });
+  console.log(`${suite} results:`, output);
+}
+
+// Cleanup
+await mcp__lootbox__tmux__kill_all_sessions({});
+```
+
+### Debugging Session
+
+```typescript
+// Start lldb session
+await mcp__lootbox__tmux__create_session({
+  session_name: "debug",
+  start_command: "lldb ./myapp"
+});
+
+// Wait for lldb prompt
+await mcp__lootbox__tmux__wait_for_text({
+  session_name: "debug",
+  pattern: "\\(lldb\\)",
+  timeout_seconds: 10
+});
+
+// Set breakpoint
+await mcp__lootbox__tmux__send_keys({
+  session_name: "debug",
+  keys: "breakpoint set -n main"
+});
+
+// Run
+await mcp__lootbox__tmux__send_keys({
+  session_name: "debug",
+  keys: "run"
+});
+
+// Interrupt if needed
+await mcp__lootbox__tmux__send_control_key({
+  session_name: "debug",
+  control_key: "C-c"
+});
+```
+
+---
+
+## User Monitoring
+
+After creating sessions, **always tell the user** how to monitor:
 
 ```
 To monitor this session yourself:
-  tmux -S "$SOCKET" attach -t claude-lldb
+  tmux -S "/tmp/claude-tmux-sockets/claude.sock" attach -t session-name
 
-Or to capture the output once:
-  tmux -S "$SOCKET" capture-pane -p -J -t claude-lldb:0.0 -S -200
+To capture output once:
+  tmux -S "/tmp/claude-tmux-sockets/claude.sock" capture-pane -p -J -t session-name:0.0 -S -200
 ```
 
-This must ALWAYS be printed right after a session was started and once again at the end of the tool loop.  But the earlier you send it, the happier the user will be.
+---
 
-## Security guardrails
+## Security Notes
 
-- Always run on the claude socket dir: `SOCKET_DIR=${CLAUDE_TMUX_SOCKET_DIR:-${TMPDIR:-/tmp}/claude-tmux-sockets}` and keep `tmux -S "$SOCKET"` on every call. Never fall back to the default tmux socket.
-- `./tools/find-sessions.sh` requires an explicit claude socket (`-S "$SOCKET"` or `-L claude-*`) and will refuse the default socket unless you set `CLAUDE_TMUX_ALLOW_ANY_SOCKET=1` (only for deliberate exceptions).
-- Avoid `./tools/find-sessions.sh --all` unless you are cleaning up agent-owned sockets under `$CLAUDE_TMUX_SOCKET_DIR`; prefer a single known socket.
-- Before any `kill-session` or `kill-server`, assert the socket path is under `$CLAUDE_TMUX_SOCKET_DIR` (see the quickstart guard above). If it is not, stop.
+- All sessions are isolated to the claude socket directory
+- Never touches user's personal tmux sessions
+- Socket path: `${TMPDIR}/claude-tmux-sockets/claude.sock`
+- Session names must be alphanumeric with dashes/underscores
 
-## Socket convention
+---
 
-- Agents MUST place tmux sockets under `CLAUDE_TMUX_SOCKET_DIR` (defaults to `${TMPDIR:-/tmp}/claude-tmux-sockets`) and use `tmux -S "$SOCKET"` so we can enumerate/clean them. Create the dir first: `mkdir -p "$CLAUDE_TMUX_SOCKET_DIR"`.
-- Default socket path to use unless you must isolate further: `SOCKET="$CLAUDE_TMUX_SOCKET_DIR/claude.sock"`.
+## Best Practices
 
-## Targeting panes and naming
-
-- Target format: `{session}:{window}.{pane}`, defaults to `:0.0` if omitted. Keep names short (e.g., `claude-py`, `claude-gdb`).
-- Use `-S "$SOCKET"` consistently to stay on the private socket path. If you need user config, drop `-f /dev/null`; otherwise `-f /dev/null` gives a clean config.
-- Inspect: `tmux -S "$SOCKET" list-sessions`, `tmux -S "$SOCKET" list-panes -a`.
-
-## Finding sessions
-
-- List sessions on a claude socket with metadata (required): `./tools/find-sessions.sh -S "$SOCKET"`; add `-q partial-name` to filter. The script refuses the default socket; pass `CLAUDE_TMUX_ALLOW_ANY_SOCKET=1` only if you intentionally need a non-claude socket.
-- Prefer explicit sockets over scanning. Use `./tools/find-sessions.sh --all` only when cleaning agent-owned sockets under `CLAUDE_TMUX_SOCKET_DIR` (never to peek at user sockets).
-
-## Sending input safely
-
-- Prefer literal sends to avoid shell splitting: `tmux -L "$SOCKET" send-keys -t target -l -- "$cmd"`
-- When composing inline commands, use single quotes or ANSI C quoting to avoid expansion: `tmux ... send-keys -t target -- $'python3 -m http.server 8000'`.
-- To send control keys: `tmux ... send-keys -t target C-c`, `C-d`, `C-z`, `Escape`, etc.
-
-## Watching output
-
-- Capture recent history (joined lines to avoid wrapping artifacts): `tmux -L "$SOCKET" capture-pane -p -J -t target -S -200`.
-- For continuous monitoring, poll with the helper script (below) instead of `tmux wait-for` (which does not watch pane output).
-- You can also temporarily attach to observe: `tmux -L "$SOCKET" attach -t "$SESSION"`; detach with `Ctrl+b d`.
-- When giving instructions to a user, **explicitly print a copy/paste monitor command** alongside the action don't assume they remembered the command.
-
-## Spawning Processes
-
-Some special rules for processes:
-
-- when asked to debug, use lldb by default
-- when starting a python interactive shell, always set the `PYTHON_BASIC_REPL=1` environment variable. This is very important as the non-basic console interferes with your send-keys.
-
-## Synchronizing / waiting for prompts
-
-- Use timed polling to avoid races with interactive tools. Example: wait for a Python prompt before sending code:
-  ```bash
-  ./tools/wait-for-text.sh -t "$SESSION":0.0 -p '^>>>' -T 15 -l 4000
-  ```
-- For long-running commands, poll for completion text (`"Type quit to exit"`, `"Program exited"`, etc.) before proceeding.
-
-## Interactive tool recipes
-
-- **Python REPL**: `tmux ... send-keys -- 'python3 -q' Enter`; wait for `^>>>`; send code with `-l`; interrupt with `C-c`. Always with `PYTHON_BASIC_REPL`.
-- **gdb**: `tmux ... send-keys -- 'gdb --quiet ./a.out' Enter`; disable paging `tmux ... send-keys -- 'set pagination off' Enter`; break with `C-c`; issue `bt`, `info locals`, etc.; exit via `quit` then confirm `y`.
-- **Other TTY apps** (ipdb, psql, mysql, node, bash): same pattern—start the program, poll for its prompt, then send literal text and Enter.
-
-## Cleanup
-
-- Kill a session when done (with guard): `case "$SOCKET" in "${CLAUDE_TMUX_SOCKET_DIR:-${TMPDIR:-/tmp}/claude-tmux-sockets}"/*) tmux -S "$SOCKET" kill-session -t "$SESSION" ;; *) echo "Refusing to kill non-claude socket: $SOCKET" >&2 ;; esac`
-- Kill all sessions on a claude socket: `tmux -S "$SOCKET" list-sessions -F '#{session_name}' | xargs -r -n1 tmux -S "$SOCKET" kill-session -t`.
-- Remove everything on the private socket (only after the guard): `tmux -S "$SOCKET" kill-server`.
-
-## Invocation scenarios and best practices
-
-- Model-invoked: Claude automatically uses this skill when a request needs remote-controlled interactive CLIs (Python REPLs, gdb/lldb sessions, TTY apps) or tmux-based monitoring; users do not slash-invoke it.
-- Common triggers: run/debug code in a REPL, step through a debugger, tail/monitor long-running commands without attaching, or clean up agent tmux sessions.
-- Safety posture: keep all work on the claude socket, share the monitor commands up front, poll for prompts before sending input, and refuse cleanup if the socket is outside `$CLAUDE_TMUX_SOCKET_DIR`.
-- Session hygiene: reuse a short `claude-*` session name per task, and stop once finished using the guarded kill examples above.
-- Discovery: when listing sessions, pass the explicit socket (`-S "$SOCKET"`) and avoid `--all` unless performing agent-only cleanup.
-
-## Helper: wait-for-text.sh
-
-`./tools/wait-for-text.sh` polls a pane for a regex (or fixed string) with a timeout. Works on Linux/macOS with bash + tmux + grep.
-
-```bash
-./tools/wait-for-text.sh -t session:0.0 -p 'pattern' [-F] [-T 20] [-i 0.5] [-l 2000]
-```
-
-- `-t`/`--target` pane target (required)
-- `-p`/`--pattern` regex to match (required); add `-F` for fixed string
-- `-T` timeout seconds (integer, default 15)
-- `-i` poll interval seconds (default 0.5)
-- `-l` history lines to search from the pane (integer, default 1000)
-- Exits 0 on first match, 1 on timeout. On failure prints the last captured text to stderr to aid debugging.
+1. **Name sessions descriptively** - Use names like `build-frontend`, `test-unit`
+2. **Always capture output** - Before killing sessions, capture final output
+3. **Use wait_for_text** - Don't assume commands complete instantly
+4. **Clean up** - Call `kill_all_sessions` when done with parallel work
+5. **Set timeouts appropriately** - Long builds need longer timeouts
+6. **Use literal mode** - When sending code, use `literal: true` to avoid interpretation

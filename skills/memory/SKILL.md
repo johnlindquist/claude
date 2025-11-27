@@ -3,7 +3,7 @@ name: memory
 description: "CRITICAL: Always use this skill when user mentions ANY of: remember, recall, memory, forget, save, store, note, learn, know, knew, context, previous, history, insight, preference, decision, capture, record, log, track. Also use when user states facts about themselves like 'I prefer X' or 'I use Y' or 'I like Z'. This skill MUST be invoked for ANY request involving persistent knowledge, user preferences, or recalling past information. Uses lootbox code-mode tools to save and retrieve knowledge."
 ---
 
-@~/.claude/lootbox-debug.md
+
 
 # Persistent Memory Skill (Code-Mode)
 
