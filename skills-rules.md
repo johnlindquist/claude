@@ -41,6 +41,14 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 ## review
 **When:** Code review requests, feedback on code quality.
 
+## deep-review (multi-persona expert code review)
+**Triggers:** deep review, expert review, thorough code review, comprehensive review, review from multiple perspectives, what would Fowler think, Carmack review, Linus review, council review, multi-perspective review, expert opinions on this code
+**When:** Need comprehensive code reviews from multiple expert perspectives (Fowler, Carmack, Linus, Beck, etc.). Combines AI agents with reviewer personas for thorough, multi-perspective analysis. Use for important PRs, architecture decisions, performance-critical code. More thorough than regular review skill.
+
+## gh-workflow (GitHub Actions CI/CD monitoring)
+**Triggers:** check CI, CI status, did CI pass, workflow status, build status, watch CI, CI failed, why did CI fail, debug the build, fix CI, analyze failure, re-run CI, workflow run, is CI green
+**When:** Checking GitHub Actions workflow status, watching running workflows, debugging CI failures, analyzing error logs, re-running failed jobs. Use for quick "did CI pass?" checks or deep failure analysis.
+
 ## github
 **When:** GitHub issues, PRs, repository management.
 
@@ -56,6 +64,10 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 ## tmux
 **Triggers:** run in parallel, tmux, multiple terminals, watch output, parallel tasks, monitor session, orchestrate, concurrent
 **When:** Running tasks in parallel, monitoring long-running processes, orchestrating multiple agents, interactive CLI control (Python REPL, debuggers).
+
+## wezterm (terminal configuration)
+**Triggers:** wezterm, wezterm config, terminal config, wezterm keybindings, wezterm theme, wezterm ssh, wezterm layout, wezterm performance, terminal emulator config
+**When:** Configuring WezTerm terminal, adding keybindings/layouts/themes, setting up SSH domains, optimizing performance, learning WezTerm features. Generate complete configs or snippets.
 
 ## tool-creator
 **Triggers:** create a tool, update a tool, make a tool, new tool, create a skill, add skill, extend lootbox, add capability, how to create tool, tool template
@@ -88,6 +100,72 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 ## long-agent (multi-session agent projects)
 **Triggers:** long-running project, multi-session, initialize for agents, set up for long-term, track progress, feature list, session handoff, continue where I left off, autonomous coding, multi-context window, agent workflow
 **When:** Building complete applications across many sessions, managing feature lists with pass/fail tracking, leaving clean handoffs for next agent, projects requiring many features over time. Based on Anthropic's research on autonomous coding agents.
+
+## design-system (iterative design token development)
+**Triggers:** design system, design tokens, color palette, typography scale, spacing scale, build a theme, tailwind config, css variables, component library, storybook tokens, theme, branding
+**When:** Building design systems iteratively. Progressive layers: Foundation (colors, typography, spacing) → Primitives (buttons, inputs) → Components → Patterns → Pages. Generates CSS variables, Tailwind config, JSON tokens. Tracks design decisions across sessions.
+
+## code-spider (parallel codebase inspection)
+**Triggers:** spider scan, crawl codebase, inspect codebase, analyze entire project, find improvements, audit code, security scan, performance scan, codebase review, deep inspection, what's wrong with my code
+**When:** Need comprehensive codebase analysis with multiple AI agents crawling in parallel. Spawns "spider" agents that analyze different code sections simultaneously. Use for: finding improvements, bug detection, security audits, performance analysis, architecture review. Modes: improvements, bugs, security, performance, architecture, all. Use `quick_scan` for fast feedback, `deep_scan` for thorough analysis.
+
+## pipeline (tool chaining)
+**Triggers:** pipeline, chain tools, research and summarize, multi-agent analysis, code review pipeline, run pipeline, compose tools, tool workflow, sequential execution, parallel tools
+**When:** Need to chain multiple tools together into workflows. Pre-built pipelines: `research_and_summarize` (deep research → summary), `multi_agent_analysis` (parallel agent queries → synthesis), `code_review_pipeline` (deep analysis → expert review). Also supports custom pipelines via `run_custom` with sequential/parallel steps, error strategies (fail/continue/retry), and data transformation between steps.
+
+## lessons-learned (session retrospective + audit)
+**Triggers:** save lesson, capture lesson, update CLAUDE.md, add to instructions, remember for next time, session retrospective, what did we learn, save this insight, document this, audit instructions, clean up CLAUDE.md, check for conflicts, outdated instructions, redundant rules
+**When:** End of work session, discovered important pattern, fixed tricky bug, learned debugging technique. Also use to audit/clean existing CLAUDE.md for conflicts, outdated info, or redundancy. Use `smart_capture` (audits before adding), `audit_lessons` (find issues), `cleanup_lessons` (auto-fix).
+
+---
+
+## CRITICAL: Codebase Context (Code Map)
+
+**All thinking/reasoning/creative tools automatically include codebase structure.**
+
+A **code map** is a compressed representation of the codebase containing file signatures, exports, types, and structure. It's cached at `~/.lootbox/cache/codemaps/` with smart invalidation (3-day validation, git commit tracking).
+
+### Tools with Automatic Codemap Injection (default: true)
+
+| Tool | Parameter | Purpose |
+|------|-----------|---------|
+| **council** | `include_codemap` | Multi-agent queries with codebase awareness |
+| **deep-think** | `include_codemap` | Reasoning with project context |
+| **deep-research** | `include_codemap` | Research anchored to codebase |
+| **deep-review** | `include_codemap` | Code review with full structure |
+| **stuck** | `include_codemap` | Problem solving with project knowledge |
+| **gemini-think** | `include_codemap` | Analysis with codebase structure |
+| **brainstorm** | `include_codemap` | Ideas grounded in existing code |
+| **article** | `include_codemap` | Articles with accurate codebase context |
+| **long-agent** | `include_codemap` | Agent handoffs with project map |
+| **deepwiki** | `include_codemap` | Library answers tailored to your project |
+| **code-spider** | (automatic) | Spider agents use codemap for section analysis |
+
+### When to Opt-Out (`include_codemap: false`)
+
+- Question is purely theoretical (no code involved)
+- Analyzing external codebase (not current project)
+- Token budget concerns (codemap adds ~10-50K tokens)
+
+### Code Map Generation Tools
+
+Use `repo-prompt` skill for manual codemap operations:
+- `generate_codemap` - Create signatures-only map
+- `smart_pack` - Budget-aware packing with codemap fallback
+- `get_repo_structure` - Directory tree only
+
+### Cache Management
+
+```bash
+# Cache location
+~/.lootbox/cache/codemaps/codemap-{repo}-{hash}.json
+
+# Force regeneration (in tool call)
+include_codemap: true, force: true
+
+# Manual invalidation
+invalidateCodeMapCache()
+```
 
 ---
 **Behavior:** Use skills immediately when triggers match. Don't ask permission. Be proactive with memory and gemini.

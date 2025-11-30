@@ -7,6 +7,23 @@ description: Generate high-quality technical articles using Claude Opus with aut
 
 Generate technical articles using Claude Opus with extended thinking. **Automatically verifies all code snippets** and uses Gemini research to correct any issues found.
 
+## CRITICAL: Always Save Articles
+
+**ALWAYS save articles to `~/dev/egghead-articles/` as markdown files.**
+
+When generating or revising articles, you MUST:
+1. Generate a slug from the title (e.g., "WezTerm Power Features" → `wezterm-power-features.md`)
+2. Pass `output_path: ~/dev/egghead-articles/{slug}.md` to the tool
+3. Confirm the file was saved in your response
+4. Commit the file to the repository
+
+Example:
+```
+output_path: ~/dev/egghead-articles/wezterm-programmable-tools-ai-agents.md
+```
+
+**Never just display the article in chat without saving it to a file.**
+
 ## Key Features
 
 - **Claude Opus** for high-quality article generation
@@ -14,6 +31,7 @@ Generate technical articles using Claude Opus with extended thinking. **Automati
 - **Gemini-powered research** for fixing errors and errata
 - **Auto-correction** applies fixes and re-verifies
 - **Three article styles** optimized for different content types
+- **Auto-save** to ~/dev/egghead-articles/
 
 ## When to Use This Skill
 
@@ -117,8 +135,9 @@ Args:
   target_length: "long"
   verify: true
   auto_correct: true
+  output_path: ~/dev/egghead-articles/building-cli-tools-bun-typescript.md
 ```
-Generates article, verifies all code, researches issues, applies corrections.
+Generates article, verifies all code, researches issues, applies corrections, **saves to file**.
 
 ### Generate Without Verification (Faster)
 ```
@@ -127,8 +146,9 @@ Args:
   topic: "Why developer experience matters"
   style: "qol"
   verify: false
+  output_path: ~/dev/egghead-articles/why-developer-experience-matters.md
 ```
-Skips verification for non-code-heavy articles.
+Skips verification for non-code-heavy articles, **still saves to file**.
 
 ### Verify Existing Article
 ```
@@ -227,5 +247,4 @@ Uses provided context to improve accuracy before verification.
 
 - Verification checks syntax, not runtime behavior
 - Shell command verification depends on local PATH
-- Research uses Gemini Flash for speed (may miss nuances)
 - Very long articles may hit timeout limits
