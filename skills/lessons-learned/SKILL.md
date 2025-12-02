@@ -29,7 +29,7 @@ Capture terse, AI-prompt-optimized insights from conversations into CLAUDE.md fi
 
 ### smart_capture (RECOMMENDED)
 ```
-Tool: mcp__lootbox__lessons_learned__smart_capture
+Tool: mcp__cm__call_tool({ name: "lessons_learned_smart_capture", args: {...} })
 Args:
   - lessons: string (required) - Terse, AI-optimized markdown content
   - scope: "project" | "global" (optional, default: "project")
@@ -40,7 +40,7 @@ Args:
 
 ### audit_lessons
 ```
-Tool: mcp__lootbox__lessons_learned__audit_lessons
+Tool: mcp__cm__call_tool({ name: "lessons_learned_audit_lessons", args: {...} })
 Args:
   - scope: "project" | "global" (optional, default: "project")
   - new_lessons: string (optional) - Check these against existing content
@@ -54,7 +54,7 @@ Finds:
 
 ### cleanup_lessons
 ```
-Tool: mcp__lootbox__lessons_learned__cleanup_lessons
+Tool: mcp__cm__call_tool({ name: "lessons_learned_cleanup_lessons", args: {...} })
 Args:
   - scope: "project" | "global" (optional, default: "project")
   - dry_run: boolean (optional, default: true) - Preview without writing
@@ -63,7 +63,7 @@ AI-powered cleanup that removes outdated/redundant content and resolves conflict
 
 ### capture_lessons (simple, no audit)
 ```
-Tool: mcp__lootbox__lessons_learned__capture_lessons
+Tool: mcp__cm__call_tool({ name: "lessons_learned_capture_lessons", args: {...} })
 Args:
   - lessons: string (required) - Terse, AI-optimized markdown content
   - scope: "project" | "global" (optional, default: "project")
@@ -73,7 +73,7 @@ Direct append without conflict checking. Use `smart_capture` for safety.
 
 ### read_claude_md
 ```
-Tool: mcp__lootbox__lessons_learned__read_claude_md
+Tool: mcp__cm__call_tool({ name: "lessons_learned_read_claude_md", args: {...} })
 Args:
   - scope: "project" | "global" (optional, default: "project")
 ```
@@ -81,7 +81,7 @@ Read current CLAUDE.md content to understand existing structure.
 
 ### update_section
 ```
-Tool: mcp__lootbox__lessons_learned__update_section
+Tool: mcp__cm__call_tool({ name: "lessons_learned_update_section", args: {...} })
 Args:
   - section: string (required) - Section header to update
   - content: string (required) - New section content
@@ -100,8 +100,8 @@ Lessons should be:
 ### Good Example
 ```markdown
 ## Worker Debugging
-- Logs at `~/.lootbox-logs/<worker>.log`
-- High CPU: check `ps aux | grep lootbox`
+- Logs at `~/.cm-logs/<worker>.log`
+- High CPU: check `ps aux | grep cm`
 - Restart stuck worker: `pkill -f worker_name`
 ```
 

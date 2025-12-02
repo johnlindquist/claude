@@ -30,7 +30,7 @@ Spawn multiple AI agents as "spiders" that crawl through your codebase in parall
 
 ### crawl
 ```
-Tool: mcp__lootbox__code_spider__crawl
+Tool: mcp__cm__call_tool({ name: "code_spider_crawl", args: {...} })
 Args:
   - mode: string (optional) - Inspection mode: improvements, bugs, security, performance, architecture, all (default: all)
   - agents: string[] (optional) - Which agents to use: claude, codex, gemini (default: all three)
@@ -42,7 +42,7 @@ Main spider crawl - analyzes codebase sections in parallel with multiple agents.
 
 ### quick_scan
 ```
-Tool: mcp__lootbox__code_spider__quick_scan
+Tool: mcp__cm__call_tool({ name: "code_spider_quick_scan", args: {...} })
 Args:
   - mode: string (optional) - Inspection mode (default: improvements)
   - max_sections: number (optional) - Maximum sections (default: 5)
@@ -51,7 +51,7 @@ Fast single-agent scan for quick feedback.
 
 ### deep_scan
 ```
-Tool: mcp__lootbox__code_spider__deep_scan
+Tool: mcp__cm__call_tool({ name: "code_spider_deep_scan", args: {...} })
 Args:
   - mode: string (optional) - Inspection mode (default: all)
   - max_sections: number (optional) - Maximum sections (default: 15)
@@ -60,7 +60,7 @@ Thorough multi-agent analysis with all inspection modes.
 
 ### security_scan
 ```
-Tool: mcp__lootbox__code_spider__security_scan
+Tool: mcp__cm__call_tool({ name: "code_spider_security_scan", args: {...} })
 Args:
   - max_sections: number (optional) - Maximum sections (default: 10)
 ```
@@ -68,7 +68,7 @@ Security-focused scan using Claude and Codex (best at security analysis).
 
 ### analyze_section
 ```
-Tool: mcp__lootbox__code_spider__analyze_section
+Tool: mcp__cm__call_tool({ name: "code_spider_analyze_section", args: {...} })
 Args:
   - path: string (required) - Directory path to analyze
   - mode: string (optional) - Inspection mode (default: all)
@@ -79,7 +79,7 @@ Analyze a specific directory with multiple agents.
 
 ### synthesize
 ```
-Tool: mcp__lootbox__code_spider__synthesize
+Tool: mcp__cm__call_tool({ name: "code_spider_synthesize", args: {...} })
 Args:
   - findings: SpiderFinding[] (required) - Findings from a crawl
   - timeout_seconds: number (optional) - Timeout (default: 90)
@@ -88,7 +88,7 @@ Synthesize findings into prioritized recommendations.
 
 ### list_modes
 ```
-Tool: mcp__lootbox__code_spider__list_modes
+Tool: mcp__cm__call_tool({ name: "code_spider_list_modes", args: {...} })
 ```
 List available inspection modes and their descriptions.
 
@@ -108,28 +108,28 @@ List available inspection modes and their descriptions.
 ### Quick Improvement Scan
 ```
 // Fast scan for code improvements
-Use mcp__lootbox__code_spider__quick_scan with mode="improvements"
+Use mcp__cm__call_tool({ name: "code_spider_quick_scan", args: {...} }) with mode="improvements"
 ```
 
 ### Comprehensive Security Audit
 ```
 // Deep security analysis
-Use mcp__lootbox__code_spider__security_scan with max_sections=15
+Use mcp__cm__call_tool({ name: "code_spider_security_scan", args: {...} }) with max_sections=15
 ```
 
 ### Full Codebase Review
 ```
 // Thorough multi-agent analysis
-Use mcp__lootbox__code_spider__deep_scan with mode="all"
+Use mcp__cm__call_tool({ name: "code_spider_deep_scan", args: {...} }) with mode="all"
 
 // Then synthesize into priorities
-Use mcp__lootbox__code_spider__synthesize with the findings
+Use mcp__cm__call_tool({ name: "code_spider_synthesize", args: {...} }) with the findings
 ```
 
 ### Analyze Specific Area
 ```
 // Focus on a particular directory
-Use mcp__lootbox__code_spider__analyze_section with path="src/api" mode="bugs"
+Use mcp__cm__call_tool({ name: "code_spider_analyze_section", args: {...} }) with path="src/api" mode="bugs"
 ```
 
 ## Output Format
@@ -143,7 +143,7 @@ Findings are structured with:
 - **Affected Files**: Which files are impacted
 - **Suggestion**: How to fix/improve
 
-Reports are saved to `~/.lootbox/history/` for future reference.
+Reports are saved to `~/.cm/history/` for future reference.
 
 ## Best Practices
 

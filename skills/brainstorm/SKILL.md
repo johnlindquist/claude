@@ -47,11 +47,11 @@ Generate, refine, and synthesize ideas using multiple AI agents with various bra
 | **moonshot** | Ignore all practical limitations |
 | **backwards** | Start from desired end state, work backwards |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Quick Brainstorm (Recommended)
 ```
-Tool: mcp__lootbox__brainstorm__quick
+Tool: mcp__cm__call_tool({ name: "brainstorm_quick", args: {...} })
 Args:
   - topic: string (required) - What to brainstorm about
   - mode: string (optional) - Brainstorming mode (default: "rapid")
@@ -62,7 +62,7 @@ One-shot brainstorm: generates ideas from all agents, then synthesizes.
 
 ### Generate Ideas
 ```
-Tool: mcp__lootbox__brainstorm__generate
+Tool: mcp__cm__call_tool({ name: "brainstorm_generate", args: {...} })
 Args:
   - topic: string (required) - What to brainstorm about
   - mode: string (optional) - scamper, six_hats, mind_map, first_principles, contrarian, rapid
@@ -74,7 +74,7 @@ Generate raw ideas without synthesis. Good when you want to review before combin
 
 ### Synthesize Ideas
 ```
-Tool: mcp__lootbox__brainstorm__synthesize
+Tool: mcp__cm__call_tool({ name: "brainstorm_synthesize", args: {...} })
 Args:
   - ideas: array (required) - Ideas to synthesize (from generate() or custom list)
   - topic: string (required) - Original topic for context
@@ -85,7 +85,7 @@ Combine, rank, categorize, or refine a set of ideas.
 
 ### Expand Idea
 ```
-Tool: mcp__lootbox__brainstorm__expand
+Tool: mcp__cm__call_tool({ name: "brainstorm_expand", args: {...} })
 Args:
   - idea: string (required) - The idea to expand
   - topic: string (required) - Original topic for context
@@ -96,7 +96,7 @@ Deep-dive into a specific idea.
 
 ### Cross-Pollinate
 ```
-Tool: mcp__lootbox__brainstorm__cross_pollinate
+Tool: mcp__cm__call_tool({ name: "brainstorm_cross_pollinate", args: {...} })
 Args:
   - topic: string (required) - What to brainstorm about
   - rounds: number (optional) - Number of build-on rounds (default: 2)
@@ -106,7 +106,7 @@ Agents build on each other's ideas iteratively. Creates idea evolution chains.
 
 ### List Modes
 ```
-Tool: mcp__lootbox__brainstorm__list_modes
+Tool: mcp__cm__call_tool({ name: "brainstorm_list_modes", args: {...} })
 Args: none
 ```
 Get all available brainstorming modes and constraint presets.
@@ -117,7 +117,7 @@ Get all available brainstorming modes and constraint presets.
 
 ### Quick Feature Brainstorm
 ```
-Use: mcp__lootbox__brainstorm__quick
+Use: mcp__cm__call_tool({ name: "brainstorm_quick", args: {...} })
 Args:
   topic: "New features for our CLI tool"
   mode: "rapid"
@@ -125,7 +125,7 @@ Args:
 
 ### SCAMPER Product Innovation
 ```
-Use: mcp__lootbox__brainstorm__quick
+Use: mcp__cm__call_tool({ name: "brainstorm_quick", args: {...} })
 Args:
   topic: "Improve our user onboarding flow"
   mode: "scamper"
@@ -134,7 +134,7 @@ Args:
 
 ### Six Hats Decision Analysis
 ```
-Use: mcp__lootbox__brainstorm__generate
+Use: mcp__cm__call_tool({ name: "brainstorm_generate", args: {...} })
 Args:
   topic: "Should we migrate from REST to GraphQL?"
   mode: "six_hats"
@@ -143,7 +143,7 @@ Each agent provides different perspective (facts, emotions, critical, optimistic
 
 ### First Principles Architecture
 ```
-Use: mcp__lootbox__brainstorm__quick
+Use: mcp__cm__call_tool({ name: "brainstorm_quick", args: {...} })
 Args:
   topic: "Design a new authentication system"
   mode: "first_principles"
@@ -152,7 +152,7 @@ Args:
 
 ### Constrained Creativity
 ```
-Use: mcp__lootbox__brainstorm__generate
+Use: mcp__cm__call_tool({ name: "brainstorm_generate", args: {...} })
 Args:
   topic: "Improve app performance"
   mode: "rapid"
@@ -161,7 +161,7 @@ Args:
 
 ### Deep Dive on Promising Idea
 ```
-Use: mcp__lootbox__brainstorm__expand
+Use: mcp__cm__call_tool({ name: "brainstorm_expand", args: {...} })
 Args:
   idea: "Use WebSockets for real-time updates"
   topic: "Improve app responsiveness"
@@ -170,7 +170,7 @@ Args:
 
 ### Iterative Cross-Pollination
 ```
-Use: mcp__lootbox__brainstorm__cross_pollinate
+Use: mcp__cm__call_tool({ name: "brainstorm_cross_pollinate", args: {...} })
 Args:
   topic: "New monetization strategies"
   rounds: 3
@@ -179,7 +179,7 @@ Agents build on each other's ideas over 3 rounds.
 
 ### Rank and Prioritize Ideas
 ```
-Use: mcp__lootbox__brainstorm__synthesize
+Use: mcp__cm__call_tool({ name: "brainstorm_synthesize", args: {...} })
 Args:
   ideas: ["idea1", "idea2", "idea3", ...]
   topic: "Feature priorities"

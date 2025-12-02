@@ -1,6 +1,6 @@
 ---
 name: deepwiki
-description: "Use this skill when investigating open-source GitHub repositories, libraries, or frameworks. Activate when user asks about how a library works, its architecture, API patterns, or best practices. Triggered by questions like 'how does X library work', 'explain the architecture of Y', 'what's the pattern for Z in this framework'. Uses lootbox deepwiki tools to fetch AI-powered documentation insights."
+description: "Use this skill when investigating open-source GitHub repositories, libraries, or frameworks. Activate when user asks about how a library works, its architecture, API patterns, or best practices. Triggered by questions like 'how does X library work', 'explain the architecture of Y', 'what's the pattern for Z in this framework'. Uses cm deepwiki tools to fetch AI-powered documentation insights."
 ---
 
 
@@ -35,11 +35,11 @@ When the repo isn't explicitly stated, infer it from context:
 - "Vue" → vuejs/core
 - "Drizzle ORM" → drizzle-team/drizzle-orm
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Get Documentation Structure
 ```
-Tool: mcp__lootbox__deepwiki__read_wiki_structure
+Tool: mcp__cm__call_tool({ name: "deepwiki_read_wiki_structure", args: {...} })
 Args:
   - repo_name: string (required) - GitHub repo in "owner/repo" format
 ```
@@ -47,7 +47,7 @@ Returns the table of contents / available documentation sections.
 
 ### Get Full Documentation
 ```
-Tool: mcp__lootbox__deepwiki__read_wiki_contents
+Tool: mcp__cm__call_tool({ name: "deepwiki_read_wiki_contents", args: {...} })
 Args:
   - repo_name: string (required) - GitHub repo in "owner/repo" format
 ```
@@ -55,7 +55,7 @@ Returns comprehensive documentation content.
 
 ### Ask a Question
 ```
-Tool: mcp__lootbox__deepwiki__ask_question
+Tool: mcp__cm__call_tool({ name: "deepwiki_ask_question", args: {...} })
 Args:
   - repo_name: string (required) - GitHub repo in "owner/repo" format
   - question: string (required) - The question to ask about the repo

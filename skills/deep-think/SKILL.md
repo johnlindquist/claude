@@ -41,11 +41,11 @@ Conduct comprehensive, multi-perspective reasoning on complex problems. This ski
 | **stakeholder** | Multiple human perspectives | Decisions affecting many people |
 | **temporal** | Short vs long-term, future scenarios | Strategic planning |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Deep Think (Main Function)
 ```
-Tool: mcp__lootbox__deep_think__deep_think
+Tool: mcp__cm__call_tool({ name: "deep_think_deep_think", args: {...} })
 Args:
   - problem: string (required) - The problem to think through
   - depth: string (optional) - "quick" (2), "standard" (4), "thorough" (6) frameworks
@@ -63,7 +63,7 @@ Args:
 
 ### Quick Think
 ```
-Tool: mcp__lootbox__deep_think__quick_think
+Tool: mcp__cm__call_tool({ name: "deep_think_quick_think", args: {...} })
 Args:
   - question: string (required) - Question to reason through
   - approach: string (optional) - first_principles, systematic, critical, creative
@@ -72,7 +72,7 @@ Fast single-framework reasoning with conclusion.
 
 ### Challenge Idea
 ```
-Tool: mcp__lootbox__deep_think__challenge_idea
+Tool: mcp__cm__call_tool({ name: "deep_think_challenge_idea", args: {...} })
 Args:
   - idea: string (required) - The idea/conclusion to challenge
   - context: string (optional) - Background context
@@ -82,7 +82,7 @@ Devil's advocate analysis - finds flaws, counter-arguments, weak points.
 
 ### Evaluate Options
 ```
-Tool: mcp__lootbox__deep_think__evaluate_options
+Tool: mcp__cm__call_tool({ name: "deep_think_evaluate_options", args: {...} })
 Args:
   - question: string (required) - The decision question
   - options: array (required) - Options to evaluate
@@ -93,7 +93,7 @@ Systematic comparison with pros, cons, scores, and recommendation.
 
 ### Identify Assumptions
 ```
-Tool: mcp__lootbox__deep_think__identify_assumptions
+Tool: mcp__cm__call_tool({ name: "deep_think_identify_assumptions", args: {...} })
 Args:
   - statement: string (required) - Statement/plan to analyze
   - domain: string (optional) - Domain context
@@ -102,7 +102,7 @@ Finds explicit, implicit, and risky assumptions with validation suggestions.
 
 ### Explore Consequences
 ```
-Tool: mcp__lootbox__deep_think__explore_consequences
+Tool: mcp__cm__call_tool({ name: "deep_think_explore_consequences", args: {...} })
 Args:
   - action: string (required) - Action/decision to analyze
   - timeframes: array (optional) - immediate, short_term, long_term
@@ -112,7 +112,7 @@ Maps immediate, short-term, long-term, and second-order effects.
 
 ### Build Mental Model
 ```
-Tool: mcp__lootbox__deep_think__build_mental_model
+Tool: mcp__cm__call_tool({ name: "deep_think_build_mental_model", args: {...} })
 Args:
   - concept: string (required) - Concept to model
   - purpose: string (optional) - What the model is for
@@ -121,7 +121,7 @@ Creates comprehensive mental model with principles, relationships, and analogies
 
 ### List Frameworks
 ```
-Tool: mcp__lootbox__deep_think__list_frameworks
+Tool: mcp__cm__call_tool({ name: "deep_think_list_frameworks", args: {...} })
 Args: none
 ```
 Lists all available reasoning frameworks.
@@ -162,7 +162,7 @@ Lists all available reasoning frameworks.
 
 ### Comprehensive Problem Solving
 ```
-Use: mcp__lootbox__deep_think__deep_think
+Use: mcp__cm__call_tool({ name: "deep_think_deep_think", args: {...} })
 Args:
   problem: "Should we rewrite our monolith as microservices?"
   depth: "thorough"
@@ -171,7 +171,7 @@ Args:
 
 ### Challenge a Strategy
 ```
-Use: mcp__lootbox__deep_think__challenge_idea
+Use: mcp__cm__call_tool({ name: "deep_think_challenge_idea", args: {...} })
 Args:
   idea: "We should move all our infrastructure to serverless"
   context: "Currently on Kubernetes, 1000 requests/second average"
@@ -180,7 +180,7 @@ Args:
 
 ### Evaluate Architecture Options
 ```
-Use: mcp__lootbox__deep_think__evaluate_options
+Use: mcp__cm__call_tool({ name: "deep_think_evaluate_options", args: {...} })
 Args:
   question: "Which database should we use for our new service?"
   options: ["PostgreSQL", "MongoDB", "DynamoDB"]
@@ -189,7 +189,7 @@ Args:
 
 ### Identify Hidden Assumptions
 ```
-Use: mcp__lootbox__deep_think__identify_assumptions
+Use: mcp__cm__call_tool({ name: "deep_think_identify_assumptions", args: {...} })
 Args:
   statement: "Our users will migrate to the new UI within 3 months"
   domain: "enterprise SaaS product"
@@ -197,7 +197,7 @@ Args:
 
 ### Explore Decision Consequences
 ```
-Use: mcp__lootbox__deep_think__explore_consequences
+Use: mcp__cm__call_tool({ name: "deep_think_explore_consequences", args: {...} })
 Args:
   action: "Laying off 20% of engineering team"
   timeframes: ["immediate", "short_term", "long_term"]
@@ -206,7 +206,7 @@ Args:
 
 ### Build Understanding Framework
 ```
-Use: mcp__lootbox__deep_think__build_mental_model
+Use: mcp__cm__call_tool({ name: "deep_think_build_mental_model", args: {...} })
 Args:
   concept: "Technical debt"
   purpose: "Communicating with non-technical stakeholders"

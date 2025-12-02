@@ -16,12 +16,12 @@ A self-contained context engineering toolkit for packing codebases into LLM-opti
 - **Provider Presets**: Optimized formats for Anthropic, OpenAI, Gemini
 - **Repository Analysis**: Stats, token counts, budget recommendations
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### smart_pack (RECOMMENDED)
 The main function - combines all optimizations into one call.
 ```
-Tool: mcp__lootbox__repo_prompt__smart_pack
+Tool: mcp__cm__call_tool({ name: "repo_prompt_smart_pack", args: {...} })
 Args:
   - path: string (optional) - Repository path
   - budget_tokens: number (optional) - Token budget (default: 50000)
@@ -37,7 +37,7 @@ Returns: output, included_files, excluded_files, utilization_percent
 ### analyze_repo
 Get repository statistics and budget recommendations.
 ```
-Tool: mcp__lootbox__repo_prompt__analyze_repo
+Tool: mcp__cm__call_tool({ name: "repo_prompt_analyze_repo", args: {...} })
 Args:
   - path: string (optional) - Repository path
 ```
@@ -46,7 +46,7 @@ Returns: total_files, total_tokens, by_language, largest_files, recommended_budg
 ### score_files
 Rank files by relevance for manual curation.
 ```
-Tool: mcp__lootbox__repo_prompt__score_files
+Tool: mcp__cm__call_tool({ name: "repo_prompt_score_files", args: {...} })
 Args:
   - path: string (optional) - Repository path
   - query: string (optional) - Natural language query
@@ -58,7 +58,7 @@ Returns: files with score and reasons
 ### expand_dependencies
 Auto-discover related files via import analysis.
 ```
-Tool: mcp__lootbox__repo_prompt__expand_dependencies
+Tool: mcp__cm__call_tool({ name: "repo_prompt_expand_dependencies", args: {...} })
 Args:
   - path: string (optional) - Repository path
   - seed_files: string[] (required) - Starting files
@@ -69,7 +69,7 @@ Returns: files, dependency_map
 ### compress_content
 Strip comments and normalize whitespace.
 ```
-Tool: mcp__lootbox__repo_prompt__compress_content
+Tool: mcp__cm__call_tool({ name: "repo_prompt_compress_content", args: {...} })
 Args:
   - content: string (optional) - Direct content
   - file: string (optional) - File to compress
@@ -81,7 +81,7 @@ Returns: content, original_tokens, compressed_tokens, savings_percent
 ### get_provider_preset
 Get format recommendations for specific LLM providers.
 ```
-Tool: mcp__lootbox__repo_prompt__get_provider_preset
+Tool: mcp__cm__call_tool({ name: "repo_prompt_get_provider_preset", args: {...} })
 Args:
   - provider: "anthropic" | "openai" | "gemini" (required)
 ```
@@ -90,7 +90,7 @@ Returns: preset configuration, tips
 ### pack_repo
 Basic packing without smart features.
 ```
-Tool: mcp__lootbox__repo_prompt__pack_repo
+Tool: mcp__cm__call_tool({ name: "repo_prompt_pack_repo", args: {...} })
 Args:
   - path: string (optional) - Repository path
   - files: string[] (optional) - Specific files
@@ -106,7 +106,7 @@ Args:
 ### generate_codemap
 Generate signatures-only output for maximum token savings.
 ```
-Tool: mcp__lootbox__repo_prompt__generate_codemap
+Tool: mcp__cm__call_tool({ name: "repo_prompt_generate_codemap", args: {...} })
 Args:
   - path: string (optional)
   - files: string[] (optional)
@@ -135,7 +135,7 @@ Args:
 
 ### Quick Start: Smart Pack a Feature
 ```
-Use: mcp__lootbox__repo_prompt__smart_pack
+Use: mcp__cm__call_tool({ name: "repo_prompt_smart_pack", args: {...} })
 Args:
   seed_files: ["src/auth/login.ts"]
   budget_tokens: 20000
@@ -147,12 +147,12 @@ Args:
 ### Analyze Before Packing
 ```
 # Step 1: Get stats
-Use: mcp__lootbox__repo_prompt__analyze_repo
+Use: mcp__cm__call_tool({ name: "repo_prompt_analyze_repo", args: {...} })
 Args:
   path: "/my/project"
 
 # Step 2: Smart pack with recommended budget
-Use: mcp__lootbox__repo_prompt__smart_pack
+Use: mcp__cm__call_tool({ name: "repo_prompt_smart_pack", args: {...} })
 Args:
   budget_tokens: <recommended_budget from step 1>
 ```
@@ -160,13 +160,13 @@ Args:
 ### Manual Curation Flow
 ```
 # Step 1: Score files
-Use: mcp__lootbox__repo_prompt__score_files
+Use: mcp__cm__call_tool({ name: "repo_prompt_score_files", args: {...} })
 Args:
   query: "database migrations"
   max_files: 20
 
 # Step 2: Review scores, then pack selected files
-Use: mcp__lootbox__repo_prompt__pack_repo
+Use: mcp__cm__call_tool({ name: "repo_prompt_pack_repo", args: {...} })
 Args:
   files: ["db/migrate.ts", "db/schema.ts"]
   instruction: "Add rollback support"
@@ -174,7 +174,7 @@ Args:
 
 ### Maximum Token Savings
 ```
-Use: mcp__lootbox__repo_prompt__smart_pack
+Use: mcp__cm__call_tool({ name: "repo_prompt_smart_pack", args: {...} })
 Args:
   budget_tokens: 10000
   compress: true

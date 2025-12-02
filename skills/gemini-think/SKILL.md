@@ -20,11 +20,11 @@ Use Gemini Pro's massive 1M token context window for **deep thinking and analysi
 | Code reviews | Looking up external info |
 | Reasoning with codebase context | General research |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Analyze Project
 ```
-Tool: mcp__lootbox__gemini__analyze_project
+Tool: mcp__cm__call_tool({ name: "gemini_analyze_project", args: {...} })
 Args:
   - file_paths: string[] (required) - Array of file paths to analyze
   - question: string (required) - What to understand about the code
@@ -34,7 +34,7 @@ Args:
 
 ### Evaluate Options
 ```
-Tool: mcp__lootbox__gemini__evaluate_options
+Tool: mcp__cm__call_tool({ name: "gemini_evaluate_options", args: {...} })
 Args:
   - problem: string (required) - The problem or decision
   - options: string[] (required) - Options to evaluate (min 2)
@@ -45,7 +45,7 @@ Args:
 
 ### Plan Implementation
 ```
-Tool: mcp__lootbox__gemini__plan_implementation
+Tool: mcp__cm__call_tool({ name: "gemini_plan_implementation", args: {...} })
 Args:
   - goal: string (required) - What you want to achieve
   - file_paths: string[] (required) - Files to analyze
@@ -56,7 +56,7 @@ Args:
 
 ### Review Code
 ```
-Tool: mcp__lootbox__gemini__review_code
+Tool: mcp__cm__call_tool({ name: "gemini_review_code", args: {...} })
 Args:
   - file_paths: string[] (required) - Files to review
   - focus: string (optional) - "security", "performance", "maintainability", "all"
@@ -66,7 +66,7 @@ Args:
 
 ### Reason Through
 ```
-Tool: mcp__lootbox__gemini__reason_through
+Tool: mcp__cm__call_tool({ name: "gemini_reason_through", args: {...} })
 Args:
   - problem: string (required) - Problem to reason through
   - file_paths: string[] (optional) - Files for context
@@ -77,7 +77,7 @@ Args:
 
 ### Trace Flow
 ```
-Tool: mcp__lootbox__gemini__trace_flow
+Tool: mcp__cm__call_tool({ name: "gemini_trace_flow", args: {...} })
 Args:
   - starting_point: string (required) - Function, variable, or endpoint to trace
   - file_paths: string[] (required) - Files to analyze
@@ -88,7 +88,7 @@ Args:
 
 ### Basic Think (no files)
 ```
-Tool: mcp__lootbox__gemini__think
+Tool: mcp__cm__call_tool({ name: "gemini_think", args: {...} })
 Args:
   - problem: string (required) - Problem to reason through
   - constraints: string (optional) - Constraints or requirements
@@ -132,7 +132,7 @@ Args:
 
 ### Understand a Complex Feature
 ```
-Use: mcp__lootbox__gemini__analyze_project
+Use: mcp__cm__call_tool({ name: "gemini_analyze_project", args: {...} })
 Args:
   file_paths: ["/path/to/feature/index.ts", "/path/to/feature/utils.ts", "/path/to/types.ts"]
   question: "How does the authentication flow work? What are the key components and how do they interact?"
@@ -141,7 +141,7 @@ Args:
 
 ### Decide Between Approaches
 ```
-Use: mcp__lootbox__gemini__evaluate_options
+Use: mcp__cm__call_tool({ name: "gemini_evaluate_options", args: {...} })
 Args:
   problem: "Need to add caching to the API layer"
   options: ["Redis with TTL", "In-memory LRU cache", "HTTP cache headers only"]
@@ -151,7 +151,7 @@ Args:
 
 ### Plan a New Feature
 ```
-Use: mcp__lootbox__gemini__plan_implementation
+Use: mcp__cm__call_tool({ name: "gemini_plan_implementation", args: {...} })
 Args:
   goal: "Add user notifications system with email and in-app alerts"
   file_paths: ["/path/to/users/", "/path/to/api/", "/path/to/types/"]
@@ -161,7 +161,7 @@ Args:
 
 ### Review for Security Issues
 ```
-Use: mcp__lootbox__gemini__review_code
+Use: mcp__cm__call_tool({ name: "gemini_review_code", args: {...} })
 Args:
   file_paths: ["/path/to/auth/", "/path/to/api/middleware/"]
   focus: "security"
@@ -170,7 +170,7 @@ Args:
 
 ### Reason About a Design Decision
 ```
-Use: mcp__lootbox__gemini__reason_through
+Use: mcp__cm__call_tool({ name: "gemini_reason_through", args: {...} })
 Args:
   problem: "Should we migrate from REST to GraphQL for the mobile API?"
   file_paths: ["/path/to/api/", "/path/to/mobile-client/"]
@@ -179,7 +179,7 @@ Args:
 
 ### Trace Data Flow
 ```
-Use: mcp__lootbox__gemini__trace_flow
+Use: mcp__cm__call_tool({ name: "gemini_trace_flow", args: {...} })
 Args:
   starting_point: "handleUserLogin"
   file_paths: ["/path/to/auth/login.ts", "/path/to/services/user.ts", "/path/to/db/"]

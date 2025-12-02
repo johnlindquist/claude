@@ -32,11 +32,11 @@ Enable AI agents to work effectively across many context windows on complex, mul
 - "track progress", "feature list"
 - "session handoff", "continue where I left off"
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Initialize Project
 ```
-Tool: mcp__lootbox__long_agent__init_project
+Tool: mcp__cm__call_tool({ name: "long_agent_init_project", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - project_name: string (required) - Name of the project
@@ -48,7 +48,7 @@ Args:
 
 ### Get Bearings
 ```
-Tool: mcp__lootbox__long_agent__get_bearings
+Tool: mcp__cm__call_tool({ name: "long_agent_get_bearings", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -56,7 +56,7 @@ Args:
 
 ### Read Progress
 ```
-Tool: mcp__lootbox__long_agent__read_progress
+Tool: mcp__cm__call_tool({ name: "long_agent_read_progress", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -64,7 +64,7 @@ Args:
 
 ### Update Progress
 ```
-Tool: mcp__lootbox__long_agent__update_progress
+Tool: mcp__cm__call_tool({ name: "long_agent_update_progress", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - session_number: number (required) - Current session number
@@ -76,7 +76,7 @@ Args:
 
 ### Get Features
 ```
-Tool: mcp__lootbox__long_agent__get_features
+Tool: mcp__cm__call_tool({ name: "long_agent_get_features", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - filter: string (optional) - "all", "passing", or "failing"
@@ -85,7 +85,7 @@ Args:
 
 ### Add Feature
 ```
-Tool: mcp__lootbox__long_agent__add_feature
+Tool: mcp__cm__call_tool({ name: "long_agent_add_feature", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - description: string (required) - Feature description
@@ -97,7 +97,7 @@ Args:
 
 ### Expand Feature
 ```
-Tool: mcp__lootbox__long_agent__expand_feature
+Tool: mcp__cm__call_tool({ name: "long_agent_expand_feature", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - feature_description: string (required) - High-level feature name
@@ -107,7 +107,7 @@ Args:
 
 ### Mark Feature
 ```
-Tool: mcp__lootbox__long_agent__mark_feature
+Tool: mcp__cm__call_tool({ name: "long_agent_mark_feature", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - feature_id: string (required) - ID of feature (e.g., "feature-1")
@@ -117,7 +117,7 @@ Args:
 
 ### Get Next Feature
 ```
-Tool: mcp__lootbox__long_agent__get_next_feature
+Tool: mcp__cm__call_tool({ name: "long_agent_get_next_feature", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -125,7 +125,7 @@ Args:
 
 ### Commit Progress
 ```
-Tool: mcp__lootbox__long_agent__commit_progress
+Tool: mcp__cm__call_tool({ name: "long_agent_commit_progress", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - message: string (required) - Descriptive commit message
@@ -135,7 +135,7 @@ Args:
 
 ### Session Summary
 ```
-Tool: mcp__lootbox__long_agent__session_summary
+Tool: mcp__cm__call_tool({ name: "long_agent_session_summary", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -143,7 +143,7 @@ Args:
 
 ### Run Init
 ```
-Tool: mcp__lootbox__long_agent__run_init
+Tool: mcp__cm__call_tool({ name: "long_agent_run_init", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -155,14 +155,14 @@ Args:
 
 1. **Get bearings first**
 ```
-Use: mcp__lootbox__long_agent__get_bearings
+Use: mcp__cm__call_tool({ name: "long_agent_get_bearings", args: {...} })
 Args:
   project_path: "/path/to/project"
 ```
 
 2. **Run init script**
 ```
-Use: mcp__lootbox__long_agent__run_init
+Use: mcp__cm__call_tool({ name: "long_agent_run_init", args: {...} })
 Args:
   project_path: "/path/to/project"
 ```
@@ -171,7 +171,7 @@ Args:
 
 4. **Get next feature**
 ```
-Use: mcp__lootbox__long_agent__get_next_feature
+Use: mcp__cm__call_tool({ name: "long_agent_get_next_feature", args: {...} })
 Args:
   project_path: "/path/to/project"
 ```
@@ -191,7 +191,7 @@ Args:
 
 2. **Mark completed features**
 ```
-Use: mcp__lootbox__long_agent__mark_feature
+Use: mcp__cm__call_tool({ name: "long_agent_mark_feature", args: {...} })
 Args:
   project_path: "/path/to/project"
   feature_id: "feature-5"
@@ -200,7 +200,7 @@ Args:
 
 3. **Commit all changes**
 ```
-Use: mcp__lootbox__long_agent__commit_progress
+Use: mcp__cm__call_tool({ name: "long_agent_commit_progress", args: {...} })
 Args:
   project_path: "/path/to/project"
   message: "feat: implement user authentication with JWT tokens"
@@ -208,7 +208,7 @@ Args:
 
 4. **Update progress log**
 ```
-Use: mcp__lootbox__long_agent__update_progress
+Use: mcp__cm__call_tool({ name: "long_agent_update_progress", args: {...} })
 Args:
   project_path: "/path/to/project"
   session_number: 3
@@ -219,7 +219,7 @@ Args:
 
 5. **Generate summary**
 ```
-Use: mcp__lootbox__long_agent__session_summary
+Use: mcp__cm__call_tool({ name: "long_agent_session_summary", args: {...} })
 Args:
   project_path: "/path/to/project"
 ```
@@ -227,7 +227,7 @@ Args:
 ## Example: Initialize New Project
 
 ```
-Use: mcp__lootbox__long_agent__init_project
+Use: mcp__cm__call_tool({ name: "long_agent_init_project", args: {...} })
 Args:
   project_path: "/projects/my-app"
   project_name: "My Web App"
@@ -245,7 +245,7 @@ Args:
 ## Example: Expand High-Level Feature
 
 ```
-Use: mcp__lootbox__long_agent__expand_feature
+Use: mcp__cm__call_tool({ name: "long_agent_expand_feature", args: {...} })
 Args:
   project_path: "/projects/my-app"
   feature_description: "User Authentication"

@@ -1,6 +1,139 @@
 # Skills Quick Reference
 
-Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
+Invoke with `Skill("name")`. Skills provide context for using cm tools.
+
+---
+
+## 🚨🚨🚨 ABSOLUTE RULE: NEVER USE TodoWrite 🚨🚨🚨
+
+**TodoWrite is FORBIDDEN. Use beads instead for ALL task tracking.**
+
+```javascript
+// ❌ FORBIDDEN - NEVER DO THIS
+TodoWrite([{ content: "Build feature X", status: "pending" }])
+
+// ✅ REQUIRED - ALWAYS DO THIS INSTEAD
+mcp__cm__call_tool({ name: "beads_add", args: { title: "Build feature X", type: "feature" } })
+```
+
+**BEFORE writing ANY code for a new task:**
+```javascript
+mcp__cm__call_tool({ name: "beads_add", args: {
+  title: "Description of what you're building",
+  type: "feature"  // or "task", "bug", "epic"
+} })
+```
+
+**If beads is not initialized:** Run `Bash("bd init")` first, then create the issue.
+
+---
+
+## ⚠️ CRITICAL: ALWAYS Use cm Tools for Research
+
+**NEVER use built-in WebSearch or WebFetch. ALWAYS use cm tools:**
+
+```javascript
+// ❌ WRONG - Don't use built-in tools
+WebSearch("Vercel Workflow Kit")
+
+// ✅ CORRECT - Use cm tools
+mcp__cm__call_tool({ name: "gemini_web_search", args: { query: "Vercel Workflow Kit" } })
+mcp__cm__call_tool({ name: "gemini_research", args: { prompt: "Research Vercel Workflow Kit" } })
+```
+
+**Research tool mapping:**
+| Task | cm Tool |
+|------|---------|
+| Web search | `gemini_web_search` |
+| Deep research | `gemini_research` |
+| Quick lookup | `gemini_lookup` |
+| Latest news | `gemini_get_news` |
+| Summarize content | `gemini_summarize` |
+
+---
+
+## Code-Mode Architecture
+
+**cm uses progressive disclosure** - instead of 100+ individual MCP tools (62k tokens), it exposes 4 meta-tools (~2k tokens):
+
+| Meta-Tool | Purpose |
+|-----------|---------|
+| `mcp__cm__list_tools` | Discover tools by category |
+| `mcp__cm__get_tool_schema` | Get parameters for a specific tool |
+| `mcp__cm__call_tool` | Execute a single tool by name |
+| `mcp__cm__execute` | Run code that chains multiple tools |
+
+**Usage Pattern:**
+```javascript
+// Discovery
+mcp__cm__list_tools({ category: "gemini" })  // See available tools
+mcp__cm__get_tool_schema({ name: "gemini_research" })  // Get parameters
+
+// Single tool call
+mcp__cm__call_tool({ name: "beads_ready", args: {} })
+
+// Chain multiple tools in one execution
+mcp__cm__execute({
+  code: `
+    const research = await tools.gemini.research({ prompt: "quantum computing" });
+    const summary = await tools.gemini.summarize({ content: research.result });
+    return summary;
+  `
+})
+```
+
+**Categories:** article, beads, brainstorm, bundle, chrome, council, deepwiki, design, gemini, gemini-image, github, lessons, long-agent, mcp-spy, memory, pipeline, promptfoo, repo, research, review, spider, stuck, think, tmux, wezterm, workflow
+
+---
+
+## ⚠️ beads (HIGHEST PRIORITY - Agent Memory) - CHECK EVERY SESSION
+
+**Triggers:** SESSION_START, new task, track, backlog, ready work, what's next, blocked by, depends on, discovered while, continue from last session, what was I working on, persistent task, cross-session, bd ready, bd create, todo, task, issue, feature request, bug report
+
+**⚡ MANDATORY SESSION START PROTOCOL:**
+```
+1. Call mcp__cm__call_tool({ name: "beads_ready", args: {} }) BEFORE any other work
+2. Handle response:
+   - If count > 0: Show ready work, ask user which to continue
+   - If not_initialized=true: Offer to run 'bd init' for this project
+   - If count = 0: Ready to create new issues
+3. For ANY new task: Call beads_add IMMEDIATELY before starting work
+```
+
+**When to use:**
+- **SESSION START**: ALWAYS check `beads_ready` first thing
+- **New work requested**: Create issue with `beads_add` BEFORE coding
+- **Discovered work**: Link with `discovered-from` dependency
+- **Completing work**: Close with `beads_close({ reason })`
+- **SESSION END**: Update notes and sync with `beads_sync`
+
+**🚨 EPIC PLANNING PROTOCOL (MANDATORY for complex tasks):**
+For games, apps, multi-feature projects, or anything with "clone", "full", "complete":
+```
+1. Create epic: beads_add({ title, type: "epic", body: "..." })
+2. Create 5-15 subtasks IMMEDIATELY: beads_add({ title, parent: epicId })
+3. Add dependencies: beads_dep_add({ from, to, type: "blocks" })
+4. STOP AND SHOW THE PLAN TO USER - list all subtasks numbered
+5. ASK WHICH TO START: "Which would you like me to start with?"
+6. WAIT FOR USER RESPONSE before writing any code
+7. Mark chosen subtask as in_progress and begin
+```
+
+**Anti-patterns:**
+- ❌ Creating just 1 epic and starting to code immediately
+- ❌ Creating epic + subtasks, then immediately coding without asking
+
+**Correct:** Epic + 5-15 subtasks + dependencies + **SHOW PLAN** + **ASK USER** + wait.
+
+**Handling not_initialized:**
+When beads_ready returns `not_initialized: true`, the current project doesn't have beads set up:
+1. Tell user: "This project doesn't have beads initialized. Would you like me to run 'bd init'?"
+2. If yes, run `bd init` in the project directory
+3. Then retry beads_add to create the issue
+
+**This is the primary task tracking system. Use beads instead of markdown TODOs or ephemeral notes for anything that should persist.**
+
+---
 
 ## memory (HIGHEST PRIORITY)
 **Triggers:** remember, recall, forget, save, store, note, learn, know, context, history, preference, decision, "I prefer/use/like/always"
@@ -8,11 +141,13 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 
 ## stuck (maximum effort problem-solving)
 **Triggers:** stuck, can't figure out, should work but, tried everything, nothing working, help debug, why isn't this working, been stuck for hours, maximum help
-**When:** User is truly blocked and needs comprehensive help. Runs research, council, reasoning, code analysis, and library docs IN PARALLEL. Use variants: `unstuck` (full), `quick_unstuck` (fast), `code_unstuck` (file-focused), `library_unstuck` (framework-focused).
+**When:** User is truly blocked and needs comprehensive help. Runs research, council, reasoning, code analysis, and library docs IN PARALLEL. Use variants: `quick_unstuck` (fast), `code_unstuck` (file-focused), `library_unstuck` (framework-focused).
 
-## gemini-research (web search, research)
-**Triggers:** search, look up, find, google, latest, current, news, recent, updates, research, investigate, best practices, what's new
+## gemini-research (web search, research) ⚠️ USE INSTEAD OF WebSearch
+**Triggers:** search, look up, find, google, latest, current, news, recent, updates, research, investigate, best practices, what's new, summarize, write a summary
 **When:** Current info, news, web searches, external lookups. NEVER answer from your own knowledge for current events.
+**ALWAYS USE:** `mcp__cm__call_tool({ name: "gemini_research", args: { prompt: "..." } })` or `gemini_web_search`
+**NEVER USE:** Built-in `WebSearch` or `WebFetch` tools
 
 ## deep-research (comprehensive multi-angle research)
 **Triggers:** deep dive, comprehensive research, thorough research, exhaustive research, research from all angles, multi-perspective, full investigation, detailed research, compare X vs Y comprehensively, expert opinions, timeline of, evolution of
@@ -70,8 +205,8 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 **When:** Configuring WezTerm terminal, adding keybindings/layouts/themes, setting up SSH domains, optimizing performance, learning WezTerm features. Generate complete configs or snippets.
 
 ## tool-creator
-**Triggers:** create a tool, update a tool, make a tool, new tool, create a skill, add skill, extend lootbox, add capability, how to create tool, tool template
-**When:** User wants to create new lootbox tools or skills. Guides through the 4-step process: study examples, create tool, create skill, register.
+**Triggers:** create a tool, update a tool, make a tool, new tool, create a skill, add skill, extend cm, add capability, how to create tool, tool template
+**When:** User wants to create new cm tools or skills. Guides through the process: create tool in `tools/`, add to `server/registry.ts`.
 
 ## mcp-spy (MCP debugging)
 **Triggers:** debug mcp, mcp traffic, tool call failed, mcp latency, replay request, inspect mcp, json-rpc, protocol debug
@@ -107,65 +242,60 @@ Invoke with `Skill("name")`. Skills FIRST, never mcp__ tools directly.
 
 ## code-spider (parallel codebase inspection)
 **Triggers:** spider scan, crawl codebase, inspect codebase, analyze entire project, find improvements, audit code, security scan, performance scan, codebase review, deep inspection, what's wrong with my code
-**When:** Need comprehensive codebase analysis with multiple AI agents crawling in parallel. Spawns "spider" agents that analyze different code sections simultaneously. Use for: finding improvements, bug detection, security audits, performance analysis, architecture review. Modes: improvements, bugs, security, performance, architecture, all. Use `quick_scan` for fast feedback, `deep_scan` for thorough analysis.
+**When:** Need comprehensive codebase analysis with multiple AI agents crawling in parallel. Spawns "spider" agents that analyze different code sections simultaneously. Use for: finding improvements, bug detection, security audits, performance analysis, architecture review. Modes: improvements, bugs, security, performance, architecture, all. Use `quick_scan` for fast feedback.
 
 ## pipeline (tool chaining)
 **Triggers:** pipeline, chain tools, research and summarize, multi-agent analysis, code review pipeline, run pipeline, compose tools, tool workflow, sequential execution, parallel tools
-**When:** Need to chain multiple tools together into workflows. Pre-built pipelines: `research_and_summarize` (deep research → summary), `multi_agent_analysis` (parallel agent queries → synthesis), `code_review_pipeline` (deep analysis → expert review). Also supports custom pipelines via `run_custom` with sequential/parallel steps, error strategies (fail/continue/retry), and data transformation between steps.
+**When:** Need to chain multiple tools together into workflows. Pre-built pipelines: `research_and_summarize` (deep research → summary), `multi_agent_analysis` (parallel agent queries → synthesis), `code_review_pipeline` (deep analysis → expert review).
 
 ## lessons-learned (session retrospective + audit)
 **Triggers:** save lesson, capture lesson, update CLAUDE.md, add to instructions, remember for next time, session retrospective, what did we learn, save this insight, document this, audit instructions, clean up CLAUDE.md, check for conflicts, outdated instructions, redundant rules
-**When:** End of work session, discovered important pattern, fixed tricky bug, learned debugging technique. Also use to audit/clean existing CLAUDE.md for conflicts, outdated info, or redundancy. Use `smart_capture` (audits before adding), `audit_lessons` (find issues), `cleanup_lessons` (auto-fix).
+**When:** End of work session, discovered important pattern, fixed tricky bug, learned debugging technique. Also use to audit/clean existing CLAUDE.md for conflicts, outdated info, or redundancy.
 
 ---
 
-## CRITICAL: Codebase Context (Code Map)
+## Tool Chaining with execute
 
-**All thinking/reasoning/creative tools automatically include codebase structure.**
+The `mcp__cm__execute` meta-tool enables powerful tool chaining:
 
-A **code map** is a compressed representation of the codebase containing file signatures, exports, types, and structure. It's cached at `~/.lootbox/cache/codemaps/` with smart invalidation (3-day validation, git commit tracking).
+```javascript
+// Example: Research → Summarize → Store in memory
+mcp__cm__execute({
+  code: `
+    // Research a topic
+    const research = await tools.research.deep({ topic: "WebGPU vs WebGL" });
 
-### Tools with Automatic Codemap Injection (default: true)
+    // Summarize findings
+    const summary = await tools.gemini.summarize({
+      content: JSON.stringify(research),
+      focus: "key differences and use cases"
+    });
 
-| Tool | Parameter | Purpose |
-|------|-----------|---------|
-| **council** | `include_codemap` | Multi-agent queries with codebase awareness |
-| **deep-think** | `include_codemap` | Reasoning with project context |
-| **deep-research** | `include_codemap` | Research anchored to codebase |
-| **deep-review** | `include_codemap` | Code review with full structure |
-| **stuck** | `include_codemap` | Problem solving with project knowledge |
-| **gemini-think** | `include_codemap` | Analysis with codebase structure |
-| **brainstorm** | `include_codemap` | Ideas grounded in existing code |
-| **article** | `include_codemap` | Articles with accurate codebase context |
-| **long-agent** | `include_codemap` | Agent handoffs with project map |
-| **deepwiki** | `include_codemap` | Library answers tailored to your project |
-| **code-spider** | (automatic) | Spider agents use codemap for section analysis |
+    // Store in memory
+    await tools.memory.write({
+      title: "WebGPU vs WebGL Research",
+      content: summary.result,
+      tags: "graphics,web,research"
+    });
 
-### When to Opt-Out (`include_codemap: false`)
-
-- Question is purely theoretical (no code involved)
-- Analyzing external codebase (not current project)
-- Token budget concerns (codemap adds ~10-50K tokens)
-
-### Code Map Generation Tools
-
-Use `repo-prompt` skill for manual codemap operations:
-- `generate_codemap` - Create signatures-only map
-- `smart_pack` - Budget-aware packing with codemap fallback
-- `get_repo_structure` - Directory tree only
-
-### Cache Management
-
-```bash
-# Cache location
-~/.lootbox/cache/codemaps/codemap-{repo}-{hash}.json
-
-# Force regeneration (in tool call)
-include_codemap: true, force: true
-
-# Manual invalidation
-invalidateCodeMapCache()
+    return { research_complete: true, summary: summary.result };
+  `
+})
 ```
 
+**Available in sandbox:**
+- `tools.{category}.{function}(args)` - Call any tool
+- `console.log/error/warn/info` - Logging (captured)
+- `listCategories()` - Get tool categories
+- `listTools(category?)` - List tools
+- `getToolSchema(name)` - Get tool schema
+- `execute(name, args)` - Direct tool execution
+
 ---
-**Behavior:** Use skills immediately when triggers match. Don't ask permission. Be proactive with memory and gemini.
+
+**Behavior:** Use skills immediately when triggers match. Don't ask permission. Be proactive with memory, beads, and gemini.
+
+**BEADS SESSION PROTOCOL:**
+1. **Session Start**: Check `beads_ready` - show user any pending work
+2. **New Tasks**: Create beads issues immediately (don't use markdown TODOs)
+3. **Session End**: Close completed work, update in-progress notes, run `beads_sync`

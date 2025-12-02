@@ -29,11 +29,11 @@ Conduct comprehensive, multi-angle research that goes far beyond simple web sear
 - News updates
 - Simple web searches
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Deep Research (Main Function)
 ```
-Tool: mcp__lootbox__deep_research__deep_research
+Tool: mcp__cm__call_tool({ name: "deep_research_deep_research", args: {...} })
 Args:
   - topic: string (required) - The topic to research comprehensively
   - depth: string (optional) - "quick" (3 angles), "standard" (5), "thorough" (8)
@@ -51,7 +51,7 @@ Args:
 
 ### Quick Research
 ```
-Tool: mcp__lootbox__deep_research__quick_research
+Tool: mcp__cm__call_tool({ name: "deep_research_quick_research", args: {...} })
 Args:
   - topic: string (required) - Topic to research
   - focus: string (optional) - Focus area
@@ -60,7 +60,7 @@ Faster research with 3 parallel searches. Returns summary and key points.
 
 ### Explore Subtopic
 ```
-Tool: mcp__lootbox__deep_research__explore_subtopic
+Tool: mcp__cm__call_tool({ name: "deep_research_explore_subtopic", args: {...} })
 Args:
   - main_topic: string (required) - Main research topic for context
   - subtopic: string (required) - Specific subtopic to explore
@@ -70,7 +70,7 @@ Deep dive into a specific aspect after initial research.
 
 ### Compare Topics
 ```
-Tool: mcp__lootbox__deep_research__compare_topics
+Tool: mcp__cm__call_tool({ name: "deep_research_compare_topics", args: {...} })
 Args:
   - items: array (required) - 2-4 items to compare (strings)
   - criteria: array (optional) - Comparison criteria
@@ -80,7 +80,7 @@ Side-by-side comparison with winner analysis and recommendations.
 
 ### Research Timeline
 ```
-Tool: mcp__lootbox__deep_research__research_timeline
+Tool: mcp__cm__call_tool({ name: "deep_research_research_timeline", args: {...} })
 Args:
   - topic: string (required) - Topic to trace historically
   - time_range: string (optional) - e.g., "5 years", "decade" (default: "past decade")
@@ -89,7 +89,7 @@ Explore how a topic has evolved over time with trends and future outlook.
 
 ### Gather Expert Opinions
 ```
-Tool: mcp__lootbox__deep_research__gather_expert_opinions
+Tool: mcp__cm__call_tool({ name: "deep_research_gather_expert_opinions", args: {...} })
 Args:
   - topic: string (required) - Topic to find expert opinions on
   - perspective: string (optional) - "academic", "industry", "policy", "all"
@@ -98,7 +98,7 @@ Collect and synthesize expert perspectives, identifying consensus and disagreeme
 
 ### Generate Report
 ```
-Tool: mcp__lootbox__deep_research__generate_report
+Tool: mcp__cm__call_tool({ name: "deep_research_generate_report", args: {...} })
 Args:
   - research: object (required) - Results from deep_research
   - format: string (optional) - "markdown", "outline", "executive_summary"
@@ -136,7 +136,7 @@ Format research results into a structured document.
 
 ### Comprehensive Topic Research
 ```
-Use: mcp__lootbox__deep_research__deep_research
+Use: mcp__cm__call_tool({ name: "deep_research_deep_research", args: {...} })
 Args:
   topic: "microservices vs monolithic architecture"
   depth: "thorough"
@@ -146,12 +146,12 @@ Args:
 ### Quick Overview Then Deep Dive
 ```
 # First, quick overview
-Use: mcp__lootbox__deep_research__quick_research
+Use: mcp__cm__call_tool({ name: "deep_research_quick_research", args: {...} })
 Args:
   topic: "Kubernetes deployment strategies"
 
 # Then, deep dive on interesting aspect
-Use: mcp__lootbox__deep_research__explore_subtopic
+Use: mcp__cm__call_tool({ name: "deep_research_explore_subtopic", args: {...} })
 Args:
   main_topic: "Kubernetes deployment strategies"
   subtopic: "blue-green deployments"
@@ -159,7 +159,7 @@ Args:
 
 ### Technology Comparison
 ```
-Use: mcp__lootbox__deep_research__compare_topics
+Use: mcp__cm__call_tool({ name: "deep_research_compare_topics", args: {...} })
 Args:
   items: ["PostgreSQL", "MongoDB", "DynamoDB"]
   criteria: ["scalability", "cost", "developer experience", "query flexibility"]
@@ -168,7 +168,7 @@ Args:
 
 ### Research Evolution of a Topic
 ```
-Use: mcp__lootbox__deep_research__research_timeline
+Use: mcp__cm__call_tool({ name: "deep_research_research_timeline", args: {...} })
 Args:
   topic: "JavaScript frameworks"
   time_range: "last 10 years"
@@ -176,7 +176,7 @@ Args:
 
 ### Get Expert Perspectives
 ```
-Use: mcp__lootbox__deep_research__gather_expert_opinions
+Use: mcp__cm__call_tool({ name: "deep_research_gather_expert_opinions", args: {...} })
 Args:
   topic: "AI safety and alignment"
   perspective: "academic"
@@ -185,13 +185,13 @@ Args:
 ### Full Research to Report Pipeline
 ```
 # Step 1: Conduct deep research
-result = mcp__lootbox__deep_research__deep_research({
+result = mcp__cm__call_tool({ name: "deep_research_deep_research", args: {...} })({
   topic: "serverless architecture best practices",
   depth: "thorough"
 })
 
 # Step 2: Generate formatted report
-Use: mcp__lootbox__deep_research__generate_report
+Use: mcp__cm__call_tool({ name: "deep_research_generate_report", args: {...} })
 Args:
   research: result
   format: "markdown"

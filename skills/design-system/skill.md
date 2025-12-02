@@ -33,11 +33,11 @@ Build complete design systems iteratively, following a progressive workflow insp
 
 **Rule: Complete and finalize each layer before moving to the next.**
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Initialize Design System
 ```
-Tool: mcp__lootbox__design_system__init_design_system
+Tool: mcp__cm__call_tool({ name: "design_system_init_design_system", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - name: string (required) - Name of the design system
@@ -47,7 +47,7 @@ Creates `design_tokens.json`, `design-progress.txt`, and `output/` directory.
 
 ### Get Design Status
 ```
-Tool: mcp__lootbox__design_system__get_design_status
+Tool: mcp__cm__call_tool({ name: "design_system_get_design_status", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -55,7 +55,7 @@ Returns current layer, progress summary, and what to do next.
 
 ### Define Colors
 ```
-Tool: mcp__lootbox__design_system__define_colors
+Tool: mcp__cm__call_tool({ name: "design_system_define_colors", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - colors: object (required) - Color definitions {name: {value, description?, category?}}
@@ -65,7 +65,7 @@ Add/update color palette. Categories: `primitive`, `semantic`, `component`.
 
 ### Define Typography
 ```
-Tool: mcp__lootbox__design_system__define_typography
+Tool: mcp__cm__call_tool({ name: "design_system_define_typography", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - typography: object (required) - Typography definitions
@@ -75,7 +75,7 @@ Add/update typography scale (fontFamily, fontSize, fontWeight, lineHeight, lette
 
 ### Define Spacing
 ```
-Tool: mcp__lootbox__design_system__define_spacing
+Tool: mcp__cm__call_tool({ name: "design_system_define_spacing", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - spacing: object (required) - Spacing definitions {name: {value, description?}}
@@ -85,7 +85,7 @@ Add/update spacing scale.
 
 ### Define Foundation Tokens
 ```
-Tool: mcp__lootbox__design_system__define_foundation_tokens
+Tool: mcp__cm__call_tool({ name: "design_system_define_foundation_tokens", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - category: string (required) - "borders" | "shadows" | "animation"
@@ -96,7 +96,7 @@ Add borders, shadows, or animation tokens.
 
 ### Add Component
 ```
-Tool: mcp__lootbox__design_system__add_component
+Tool: mcp__cm__call_tool({ name: "design_system_add_component", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - layer: string (required) - "primitives" | "components" | "patterns"
@@ -108,7 +108,7 @@ Add component to the specified layer.
 
 ### Finalize Layer
 ```
-Tool: mcp__lootbox__design_system__finalize_layer
+Tool: mcp__cm__call_tool({ name: "design_system_finalize_layer", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - layer: string (required) - Layer to finalize
@@ -118,7 +118,7 @@ Mark layer complete and progress to next. **Validates layer has required content
 
 ### Generate Output
 ```
-Tool: mcp__lootbox__design_system__generate_output
+Tool: mcp__cm__call_tool({ name: "design_system_generate_output", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - formats: string[] (optional) - ["css", "tailwind", "json"] (default: all)
@@ -127,7 +127,7 @@ Generate CSS variables, Tailwind config, and/or JSON tokens.
 
 ### Generate Preview
 ```
-Tool: mcp__lootbox__design_system__generate_preview
+Tool: mcp__cm__call_tool({ name: "design_system_generate_preview", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -135,7 +135,7 @@ Generate HTML preview page showing all design tokens visually.
 
 ### Validate Tokens
 ```
-Tool: mcp__lootbox__design_system__validate_tokens
+Tool: mcp__cm__call_tool({ name: "design_system_validate_tokens", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
 ```
@@ -143,7 +143,7 @@ Check for consistency issues (missing tokens, unit mismatches, etc.).
 
 ### Get Iterations
 ```
-Tool: mcp__lootbox__design_system__get_iterations
+Tool: mcp__cm__call_tool({ name: "design_system_get_iterations", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - limit: number (optional) - Max iterations to return (default: 20)
@@ -152,7 +152,7 @@ Get history of design changes.
 
 ### Update Design Progress
 ```
-Tool: mcp__lootbox__design_system__update_design_progress
+Tool: mcp__cm__call_tool({ name: "design_system_update_design_progress", args: {...} })
 Args:
   - project_path: string (required) - Path to project directory
   - session_number: number (required) - Session number
@@ -166,7 +166,7 @@ Update the progress file for session handoff.
 
 ### 1. Initialize Project
 ```
-Use: mcp__lootbox__design_system__init_design_system
+Use: mcp__cm__call_tool({ name: "design_system_init_design_system", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   name: "MyApp Design System"
@@ -175,7 +175,7 @@ Args:
 
 ### 2. Define Foundation - Colors
 ```
-Use: mcp__lootbox__design_system__define_colors
+Use: mcp__cm__call_tool({ name: "design_system_define_colors", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   colors: {
@@ -193,7 +193,7 @@ Args:
 
 ### 3. Define Foundation - Typography
 ```
-Use: mcp__lootbox__design_system__define_typography
+Use: mcp__cm__call_tool({ name: "design_system_define_typography", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   typography: {
@@ -210,7 +210,7 @@ Args:
 
 ### 4. Define Foundation - Spacing
 ```
-Use: mcp__lootbox__design_system__define_spacing
+Use: mcp__cm__call_tool({ name: "design_system_define_spacing", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   spacing: {
@@ -227,18 +227,18 @@ Args:
 
 ### 5. Validate and Preview
 ```
-Use: mcp__lootbox__design_system__validate_tokens
+Use: mcp__cm__call_tool({ name: "design_system_validate_tokens", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
 
-Use: mcp__lootbox__design_system__generate_preview
+Use: mcp__cm__call_tool({ name: "design_system_generate_preview", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
 ```
 
 ### 6. Finalize Foundation Layer
 ```
-Use: mcp__lootbox__design_system__finalize_layer
+Use: mcp__cm__call_tool({ name: "design_system_finalize_layer", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   layer: "foundation"
@@ -247,7 +247,7 @@ Args:
 
 ### 7. Add Primitives
 ```
-Use: mcp__lootbox__design_system__add_component
+Use: mcp__cm__call_tool({ name: "design_system_add_component", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   layer: "primitives"
@@ -274,7 +274,7 @@ Args:
 
 ### 8. Generate Final Outputs
 ```
-Use: mcp__lootbox__design_system__generate_output
+Use: mcp__cm__call_tool({ name: "design_system_generate_output", args: {...} })
 Args:
   project_path: "/projects/my-app/design-system"
   formats: ["css", "tailwind", "json"]

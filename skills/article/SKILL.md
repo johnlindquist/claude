@@ -70,11 +70,11 @@ When `verify: true` (default), the tool:
 | **qol** | Personal discovery. Familiar patterns, relatable examples, meta-patterns | Productivity tips, workflow improvements, DX |
 | **platform** | Deep technical dive. Layered structure, configuration examples, comprehensive | Platform docs, feature deep-dives |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Generate Article (with Verification)
 ```
-Tool: mcp__lootbox__article__generate
+Tool: mcp__cm__call_tool({ name: "article_generate", args: {...} })
 Args:
   - topic: string (required) - The main topic or prompt for the article
   - title: string (optional) - Override the title (Claude generates if not provided)
@@ -90,7 +90,7 @@ Generate a complete technical article with automatic verification and correction
 
 ### Verify Article
 ```
-Tool: mcp__lootbox__article__verify
+Tool: mcp__cm__call_tool({ name: "article_verify", args: {...} })
 Args:
   - article: string (required) - The article content to verify
   - research: boolean (optional) - Whether to research issues found (default: true)
@@ -100,7 +100,7 @@ Verify code snippets in an existing article. Returns issues found with research-
 
 ### Revise Article (with Verification)
 ```
-Tool: mcp__lootbox__article__revise
+Tool: mcp__cm__call_tool({ name: "article_revise", args: {...} })
 Args:
   - article: string (required) - The existing article content to revise
   - feedback: string (required) - Specific feedback or instructions for revision
@@ -112,14 +112,14 @@ Revise an existing article based on specific feedback, then verify and correct.
 
 ### List Styles
 ```
-Tool: mcp__lootbox__article__list_styles
+Tool: mcp__cm__call_tool({ name: "article_list_styles", args: {...} })
 Args: none
 ```
 Get information about available article styles and their descriptions.
 
 ### Get Style Guide
 ```
-Tool: mcp__lootbox__article__get_style_guide
+Tool: mcp__cm__call_tool({ name: "article_get_style_guide", args: {...} })
 Args: none
 ```
 Retrieve the full style guide used for article generation.
@@ -128,7 +128,7 @@ Retrieve the full style guide used for article generation.
 
 ### Generate Verified Technical Article
 ```
-Use: mcp__lootbox__article__generate
+Use: mcp__cm__call_tool({ name: "article_generate", args: {...} })
 Args:
   topic: "Building CLI tools with Bun and TypeScript"
   style: "platform"
@@ -141,7 +141,7 @@ Generates article, verifies all code, researches issues, applies corrections, **
 
 ### Generate Without Verification (Faster)
 ```
-Use: mcp__lootbox__article__generate
+Use: mcp__cm__call_tool({ name: "article_generate", args: {...} })
 Args:
   topic: "Why developer experience matters"
   style: "qol"
@@ -152,7 +152,7 @@ Skips verification for non-code-heavy articles, **still saves to file**.
 
 ### Verify Existing Article
 ```
-Use: mcp__lootbox__article__verify
+Use: mcp__cm__call_tool({ name: "article_verify", args: {...} })
 Args:
   article: "[paste article content]"
   research: true
@@ -161,7 +161,7 @@ Returns verification results with research findings for each issue.
 
 ### Generate with Pre-Research
 ```
-Use: mcp__lootbox__article__generate
+Use: mcp__cm__call_tool({ name: "article_generate", args: {...} })
 Args:
   topic: "Claude Code hooks and automation"
   style: "platform"

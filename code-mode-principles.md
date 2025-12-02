@@ -1,6 +1,6 @@
 # Code Mode Principles
 
-This document outlines the principles of "Code Mode" for MCP (Model Context Protocol) and how our skills and lootbox system implements them.
+This document outlines the principles of "Code Mode" for MCP (Model Context Protocol) and how our skills and cm system implements them.
 
 ## The Problem Code Mode Solves
 
@@ -39,33 +39,37 @@ Instead of presenting MCP tools as direct tool calls, present them as **code API
 - Save working code as reusable functions
 - Build a toolbox of higher-level capabilities over time
 
-## How Lootbox-Bun Implements Code Mode
+## How Code-Mode (cm) Implements Code Mode
 
-Lootbox-bun (`~/dev/lootbox-bun`) is a full implementation of Code Mode principles. Its tagline: "Code mode doesn't replace MCP - it orchestrates it."
+Code-Mode (`~/dev/cm`) is a full implementation of Code Mode principles based on the [universal-tool-calling-protocol/code-mode](https://github.com/universal-tool-calling-protocol/code-mode) standard. Its tagline: "Code mode doesn't replace MCP - it orchestrates it."
 
 ### Core Architecture
 
 ```
 ┌─────────────┐          ┌─────────────────┐          ┌─────────────────┐
-│   Clients   │          │     lootbox     │          │      Tools      │
+│   Clients   │          │       cm        │          │      Tools      │
 │             │          │                 │          │                 │
-│ • Claude    │◄────────►│ • Auto-discover │◄────────►│ • .lootbox/tools│
-│ • CLI       │   WS/MCP │ • Type gen      │   Load   │ • MCP Servers   │
-│ • Scripts   │          │ • Sandboxing    │          │                 │
+│ • Claude    │◄────────►│ • MCP Server    │◄────────►│ • tools/*       │
+│ • CLI       │   stdio  │ • Type safety   │   Import │ • 27+ functions │
+│ • Scripts   │          │ • Logging       │          │                 │
 └─────────────┘          └─────────────────┘          └─────────────────┘
 ```
 
 ### Key Implementation Details
 
-#### 1. Type System as Progressive Disclosure
-Instead of loading all tool definitions, lootbox generates TypeScript types on-demand:
+#### 1. Tool Organization as Progressive Disclosure
+Instead of loading all tool definitions, cm organizes tools in a modular structure:
 
 ```bash
-lootbox tools              # List available namespaces only
-lootbox tools types kv     # Load types for specific namespace (~2k tokens)
+~/dev/cm/tools/           # Tool directories
+├── gemini/              # Gemini AI integration
+├── council/             # Multi-agent queries
+├── beads/               # Issue tracking
+├── github/              # GitHub CLI wrapper
+└── ...                  # 27+ tool modules
 ```
 
-The `ClientGenerator` class (`src/lib/type_system/client_generator.ts`) dynamically generates typed interfaces only for requested namespaces, implementing progressive disclosure at the type level.
+Each tool module exports functions that are registered with the MCP server, implementing progressive disclosure at the namespace level.
 
 #### 2. Code Execution Environment
 Scripts execute in sandboxed Bun processes with:
@@ -83,14 +87,14 @@ for (const user of users.rows) {
 }
 ```
 
-#### 3. MCP Bridge for Claude Code
-The `mcp-bridge.ts` exposes lootbox tools to Claude Code as MCP tools:
-- **Persistent WebSocket** - Single connection reused across calls (CPU optimization)
-- **Progress streaming** - Long-running operations report status
-- **Dynamic tool discovery** - Fetches available tools from `/types` endpoint
+#### 3. MCP Server for Claude Code
+The `server/index.ts` exposes cm tools to Claude Code via MCP:
+- **stdio transport** - Standard MCP communication
+- **Type-safe handlers** - Full TypeScript type safety
+- **Modular imports** - Each tool module imported separately
 
 #### 4. AI Agent Tools for Context Offloading
-Tools in `.lootbox/tools/` implement heavy reasoning outside main context:
+Tools in `tools/` implement heavy reasoning outside main context:
 
 | Tool | Purpose | Context Savings |
 |------|---------|-----------------|
@@ -100,30 +104,31 @@ Tools in `.lootbox/tools/` implement heavy reasoning outside main context:
 | `code_spider` | Codebase exploration | Returns summaries, not raw files |
 | `long_agent` | Extended autonomous tasks | Runs independently, reports results |
 
-The `AIAgentTool` base class (`shared/ai-agent-base.ts`) provides:
+The shared utilities (`shared/`) provide:
 - **Codemap caching** - Loads codebase structure once, reuses across calls
 - **Progress managers** - Stream updates without bloating context
 - **Context usage tracking** - Logs bytes consumed per operation
 
-#### 5. Reusable Scripts as Skills
-Scripts in `.lootbox/scripts/` become reusable capabilities:
+#### 5. Tool Modules as Reusable Skills
+Each tool module in `tools/` becomes a reusable capability:
 
 ```typescript
-/**
- * Process user data from JSON input
- * @example echo '{"users": ["alice", "bob"]}' | lootbox process-users.ts
- */
-const input = stdin().json();
-for (const user of input.users) {
-  await tools.kv.set({ key: `user:${user}`, value: { name: user } });
+// tools/gemini/index.ts
+export async function research(params: { prompt: string }): Promise<ToolResult> {
+  const result = await spawnWithTimeout({
+    command: "gemini",
+    args: ["-m", "pro", params.prompt],
+    timeoutMs: 60000,
+  });
+  return { success: true, result: result.stdout };
 }
 ```
 
-Scripts support JSDoc for discoverability - `lootbox scripts` lists all with examples.
+Tools use the shared subprocess utilities for consistent timeout and error handling.
 
 ### The Orchestration Pattern
 
-Lootbox's key insight: **MCP calls are chained in code, not in context**.
+Code-Mode's key insight: **MCP calls are chained in code, not in context**.
 
 ```
 # Traditional MCP (4 context round-trips):
@@ -132,7 +137,7 @@ TOOL CALL: filter high priority → [filtered in context]
 TOOL CALL: kv.store() → [confirmation in context]
 TOOL CALL: format response → [response in context]
 
-# Lootbox Code Mode (1 script execution):
+# Code-Mode (1 script execution):
 const issues = await tools.jira.getIssues();
 const highPriority = issues.filter(i => i.priority === "high");
 await tools.kv.set({ key: "urgent", value: highPriority });
@@ -149,15 +154,15 @@ Our skills system directly implements Code Mode's progressive disclosure:
 - **Reusable patterns** - Skills encapsulate working solutions that can be referenced repeatedly
 - **SKILL.md convention** - Each skill folder contains documentation the model can reference
 
-### Integration with Lootbox
+### Integration with Code-Mode
 
 ```
 # BAD: Load all tool docs upfront (traditional approach)
 [150k tokens of tool definitions in context]
 
-# GOOD: Progressive disclosure via skills + lootbox
+# GOOD: Progressive disclosure via skills + cm
 Skill("deep-think")  # Loads only deep-think docs (~2k tokens)
-→ Use mcp__lootbox__deep_think tool with loaded context
+→ Use mcp__cm__call_tool({ name: "think_deep", args: {...} }) tool with loaded context
 → Heavy reasoning happens in subprocess
 → Summary returns to context
 ```
@@ -165,21 +170,22 @@ Skill("deep-think")  # Loads only deep-think docs (~2k tokens)
 ### The Skills-Rules Pattern
 From `~/.claude/skills-rules.md`:
 - Skills act as the "filesystem exploration" step
-- Loading a skill is equivalent to `lootbox tools types <namespace>`
+- Loading a skill is equivalent to reading the tool module's interface
 - Agent discovers what's available, loads what's needed, executes efficiently
 
 ## Key Takeaways
 
-1. **Don't load everything upfront** - Use `lootbox tools` for discovery, `tools types X` for specifics
-2. **Process data outside context** - Filter, transform, aggregate in script execution
-3. **Build reusable scripts** - `lootbox scripts init <name>` for repeated patterns
+1. **Don't load everything upfront** - Tools are organized in modules, load only what's needed
+2. **Process data outside context** - Filter, transform, aggregate in subprocess execution
+3. **Build reusable tools** - Create new tool modules in `tools/` for repeated patterns
 4. **Offload heavy reasoning** - Use `deep_think`, `council`, `brainstorm` for complex analysis
-5. **Minimize context round-trips** - Chain multiple MCP calls in single script
-6. **Use codemap caching** - Codebase structure loaded once, reused across AI agent calls
+5. **Minimize context round-trips** - Chain multiple operations in single tool execution
+6. **Use shared utilities** - Subprocess, logging, and types provide consistent behavior
 
 ## References
 
+- [Universal Tool Calling Protocol: Code-Mode](https://github.com/universal-tool-calling-protocol/code-mode)
 - [Anthropic: Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp)
 - [Cloudflare: Code Mode](https://blog.cloudflare.com/code-mode/)
 - [MCP Protocol](https://modelcontextprotocol.io/)
-- Lootbox-bun: `~/dev/lootbox-bun` (local implementation)
+- Code-Mode: `~/dev/cm` (local implementation)

@@ -16,11 +16,11 @@ Use this skill when:
 - You want to quickly check the status of recent workflows
 - You need to re-run failed jobs
 
-## Lootbox Tools
+## cm Tools
 
 ### Quick Status
 ```
-Tool: mcp__lootbox__gh_workflow__quick_status
+Tool: mcp__cm__call_tool({ name: "gh_workflow_quick_status", args: {...} })
 Args:
   - branch: string (optional) - "current" for current branch, or specific branch name
   - cwd: string (optional) - Working directory
@@ -29,7 +29,7 @@ Args:
 
 ### Get Latest Run
 ```
-Tool: mcp__lootbox__gh_workflow__get_latest_run
+Tool: mcp__cm__call_tool({ name: "gh_workflow_get_latest_run", args: {...} })
 Args:
   - branch: string (optional) - "current" for current branch, or specific branch
   - workflow: string (optional) - Filter by workflow name/filename
@@ -40,7 +40,7 @@ Args:
 
 ### List Runs
 ```
-Tool: mcp__lootbox__gh_workflow__list_runs
+Tool: mcp__cm__call_tool({ name: "gh_workflow_list_runs", args: {...} })
 Args:
   - limit: number (optional) - Max runs to return (default: 10)
   - branch: string (optional) - Filter by branch
@@ -52,7 +52,7 @@ Args:
 
 ### Watch Run
 ```
-Tool: mcp__lootbox__gh_workflow__watch_run
+Tool: mcp__cm__call_tool({ name: "gh_workflow_watch_run", args: {...} })
 Args:
   - run_id: number (optional) - Run ID to watch (uses latest if not provided)
   - interval_seconds: number (optional) - Poll interval (default: 10)
@@ -63,7 +63,7 @@ Args:
 
 ### Get Failed Logs
 ```
-Tool: mcp__lootbox__gh_workflow__get_failed_logs
+Tool: mcp__cm__call_tool({ name: "gh_workflow_get_failed_logs", args: {...} })
 Args:
   - run_id: number (optional) - Run ID (uses latest failed if not provided)
   - job_name: string (optional) - Filter to specific job
@@ -73,7 +73,7 @@ Args:
 
 ### Analyze Failure
 ```
-Tool: mcp__lootbox__gh_workflow__analyze_failure
+Tool: mcp__cm__call_tool({ name: "gh_workflow_analyze_failure", args: {...} })
 Args:
   - run_id: number (optional) - Run ID (uses latest failed if not provided)
   - cwd: string (optional) - Working directory
@@ -88,7 +88,7 @@ Args:
 
 ### Get Run Details
 ```
-Tool: mcp__lootbox__gh_workflow__get_run
+Tool: mcp__cm__call_tool({ name: "gh_workflow_get_run", args: {...} })
 Args:
   - run_id: number (required) - The workflow run ID
   - cwd: string (optional) - Working directory
@@ -97,7 +97,7 @@ Args:
 
 ### Re-run Workflow
 ```
-Tool: mcp__lootbox__gh_workflow__rerun
+Tool: mcp__cm__call_tool({ name: "gh_workflow_rerun", args: {...} })
 Args:
   - run_id: number (optional) - Run ID (uses latest if not provided)
   - failed_only: boolean (optional) - Only re-run failed jobs (default: true)
@@ -110,14 +110,14 @@ Args:
 ### Quick CI Check
 When user says "check CI" or "did CI pass?":
 ```
-Use: mcp__lootbox__gh_workflow__quick_status
+Use: mcp__cm__call_tool({ name: "gh_workflow_quick_status", args: {...} })
 Args: { branch: "current" }
 ```
 
 ### Watch Running CI
 When user says "watch CI" or wants to wait for CI:
 ```
-Use: mcp__lootbox__gh_workflow__watch_run
+Use: mcp__cm__call_tool({ name: "gh_workflow_watch_run", args: {...} })
 Args: { }  # Uses latest run automatically
 ```
 
@@ -126,7 +126,7 @@ When CI fails, use this comprehensive workflow:
 
 1. **Get analysis context**:
 ```
-Use: mcp__lootbox__gh_workflow__analyze_failure
+Use: mcp__cm__call_tool({ name: "gh_workflow_analyze_failure", args: {...} })
 Args: { }
 ```
 
@@ -141,14 +141,14 @@ Args: { }
 ### Check Specific Workflow
 When user asks about a specific workflow (e.g., "check the deploy workflow"):
 ```
-Use: mcp__lootbox__gh_workflow__get_latest_run
+Use: mcp__cm__call_tool({ name: "gh_workflow_get_latest_run", args: {...} })
 Args: { workflow: "deploy.yml" }
 ```
 
 ### Re-run After Flaky Failure
 When a failure looks flaky:
 ```
-Use: mcp__lootbox__gh_workflow__rerun
+Use: mcp__cm__call_tool({ name: "gh_workflow_rerun", args: {...} })
 Args: { failed_only: true }
 ```
 

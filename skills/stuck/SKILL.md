@@ -35,11 +35,11 @@ When you're truly stuck on a problem, this skill deploys **all available AI reso
 - "I've been stuck for hours on..."
 - "Maximum help needed"
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Full Unstuck (Maximum Effort)
 ```
-Tool: mcp__lootbox__stuck__unstuck
+Tool: mcp__cm__call_tool({ name: "stuck_unstuck", args: {...} })
 Args:
   - problem: string (required) - Detailed description of what you're stuck on
   - file_paths: array (optional) - File paths to analyze for context
@@ -54,7 +54,7 @@ Args:
 
 ### Quick Unstuck (Fast Help)
 ```
-Tool: mcp__lootbox__stuck__quick_unstuck
+Tool: mcp__cm__call_tool({ name: "stuck_quick_unstuck", args: {...} })
 Args:
   - problem: string (required) - What you're stuck on
   - error_message: string (optional) - Error message if applicable
@@ -64,7 +64,7 @@ Args:
 
 ### Code Unstuck (Code-Focused)
 ```
-Tool: mcp__lootbox__stuck__code_unstuck
+Tool: mcp__cm__call_tool({ name: "stuck_code_unstuck", args: {...} })
 Args:
   - problem: string (required) - What you're stuck on
   - file_paths: array (required) - Files to analyze
@@ -74,7 +74,7 @@ Args:
 
 ### Library Unstuck (Library-Focused)
 ```
-Tool: mcp__lootbox__stuck__library_unstuck
+Tool: mcp__cm__call_tool({ name: "stuck_library_unstuck", args: {...} })
 Args:
   - problem: string (required) - What you're stuck on
   - library: string (required) - Library name (e.g., "react", "prisma")
@@ -108,7 +108,7 @@ The tool automatically maps library names to GitHub repos for DeepWiki lookup:
 
 ### Generic Bug (Full Analysis)
 ```
-Use: mcp__lootbox__stuck__unstuck
+Use: mcp__cm__call_tool({ name: "stuck_unstuck", args: {...} })
 Args:
   problem: "My Next.js API route returns 500 errors randomly in production but works fine locally"
   library: "nextjs"
@@ -118,7 +118,7 @@ Args:
 
 ### Code Bug (Focus on Files)
 ```
-Use: mcp__lootbox__stuck__code_unstuck
+Use: mcp__cm__call_tool({ name: "stuck_code_unstuck", args: {...} })
 Args:
   problem: "This function should return filtered results but returns empty array"
   file_paths: ["/src/utils/filter.ts", "/src/hooks/useFilter.ts"]
@@ -127,7 +127,7 @@ Args:
 
 ### Library Issue (Focus on Docs)
 ```
-Use: mcp__lootbox__stuck__library_unstuck
+Use: mcp__cm__call_tool({ name: "stuck_library_unstuck", args: {...} })
 Args:
   problem: "Prisma migrations fail with 'database does not exist' even though it exists"
   library: "prisma"
@@ -136,7 +136,7 @@ Args:
 
 ### Quick Question
 ```
-Use: mcp__lootbox__stuck__quick_unstuck
+Use: mcp__cm__call_tool({ name: "stuck_quick_unstuck", args: {...} })
 Args:
   problem: "TypeScript complains about 'cannot find module' for my local imports"
   error_message: "TS2307: Cannot find module '@/components'"

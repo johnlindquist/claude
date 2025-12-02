@@ -21,7 +21,7 @@ Debug and inspect MCP (Model Context Protocol) JSON-RPC traffic. Essential for d
 
 ### record_request
 ```
-Tool: mcp__lootbox__mcp_spy__record_request
+Tool: mcp__cm__call_tool({ name: "mcp_spy_record_request", args: {...} })
 Args:
   - server: string (required) - Name/identifier of the MCP server
   - method: string (required) - JSON-RPC method (e.g., "tools/call")
@@ -33,7 +33,7 @@ Record an outgoing MCP request for later analysis.
 
 ### record_response
 ```
-Tool: mcp__lootbox__mcp_spy__record_response
+Tool: mcp__cm__call_tool({ name: "mcp_spy_record_response", args: {...} })
 Args:
   - server: string (required) - Name/identifier of the MCP server
   - request_id: string|number (optional) - JSON-RPC request ID
@@ -44,7 +44,7 @@ Record an incoming MCP response. Automatically calculates latency.
 
 ### get_traffic
 ```
-Tool: mcp__lootbox__mcp_spy__get_traffic
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_traffic", args: {...} })
 Args:
   - server: string (optional) - Filter by server name
   - tool_name: string (optional) - Filter by tool name
@@ -57,7 +57,7 @@ Get recent MCP traffic history with optional filters.
 
 ### get_message
 ```
-Tool: mcp__lootbox__mcp_spy__get_message
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_message", args: {...} })
 Args:
   - message_id: string (required) - The message ID to retrieve
 ```
@@ -65,7 +65,7 @@ Get a specific message by ID.
 
 ### get_request_pair
 ```
-Tool: mcp__lootbox__mcp_spy__get_request_pair
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_request_pair", args: {...} })
 Args:
   - server: string (required) - Server name
   - request_id: string|number (required) - JSON-RPC request ID
@@ -74,7 +74,7 @@ Get a matched request-response pair with latency info.
 
 ### get_latency_stats
 ```
-Tool: mcp__lootbox__mcp_spy__get_latency_stats
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_latency_stats", args: {...} })
 Args:
   - server: string (optional) - Filter by server name
   - tool_name: string (optional) - Filter by tool name
@@ -83,14 +83,14 @@ Get latency statistics: avg, min, max, p50, p95, and error rate.
 
 ### get_server_summary
 ```
-Tool: mcp__lootbox__mcp_spy__get_server_summary
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_server_summary", args: {...} })
 Args: none
 ```
 Get summary of all servers and their traffic counts.
 
 ### find_failed_requests
 ```
-Tool: mcp__lootbox__mcp_spy__find_failed_requests
+Tool: mcp__cm__call_tool({ name: "mcp_spy_find_failed_requests", args: {...} })
 Args:
   - server: string (optional) - Filter by server
   - limit: number (optional, default: 20) - Max results
@@ -99,7 +99,7 @@ Find failed requests that can be retried.
 
 ### get_replay_request
 ```
-Tool: mcp__lootbox__mcp_spy__get_replay_request
+Tool: mcp__cm__call_tool({ name: "mcp_spy_get_replay_request", args: {...} })
 Args:
   - message_id: string (required) - The request message ID
 ```
@@ -107,7 +107,7 @@ Get request parameters formatted for replay/modification.
 
 ### clear_traffic
 ```
-Tool: mcp__lootbox__mcp_spy__clear_traffic
+Tool: mcp__cm__call_tool({ name: "mcp_spy_clear_traffic", args: {...} })
 Args:
   - clear_files: boolean (optional) - Also delete persisted logs
   - server: string (optional) - Only clear for specific server
@@ -116,7 +116,7 @@ Clear traffic history.
 
 ### load_traffic
 ```
-Tool: mcp__lootbox__mcp_spy__load_traffic
+Tool: mcp__cm__call_tool({ name: "mcp_spy_load_traffic", args: {...} })
 Args:
   - server: string (optional) - Only load specific server
 ```
@@ -124,7 +124,7 @@ Load traffic history from persisted log files.
 
 ### export_traffic
 ```
-Tool: mcp__lootbox__mcp_spy__export_traffic
+Tool: mcp__cm__call_tool({ name: "mcp_spy_export_traffic", args: {...} })
 Args:
   - output_path: string (required) - Path to write export file
   - server: string (optional) - Only export specific server
@@ -165,4 +165,4 @@ Export traffic to a file for external analysis.
 
 ## Log Location
 
-Traffic logs are persisted to: `~/.lootbox-logs/mcp-traffic/<server>.jsonl`
+Traffic logs are persisted to: `~/.cm-logs/mcp-traffic/<server>.jsonl`

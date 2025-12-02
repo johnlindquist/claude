@@ -75,11 +75,11 @@ Get comprehensive code reviews from a council of expert personas (Martin Fowler,
 | `dhh` | DHH | Opinionated conventions, simplicity |
 | `ai` | AI Visionaries | Adaptive systems, data-driven design |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Deep Review (Comprehensive Multi-Persona)
 ```
-Tool: mcp__lootbox__deep_review__deep_review
+Tool: mcp__cm__call_tool({ name: "deep_review_deep_review", args: {...} })
 Args:
   - code: string (required) - The code or diff to review
   - context: string (optional) - Additional context (PR description, requirements)
@@ -99,7 +99,7 @@ Args:
 
 ### Quick Review (Fast 2-Persona)
 ```
-Tool: mcp__lootbox__deep_review__quick_review
+Tool: mcp__cm__call_tool({ name: "deep_review_quick_review", args: {...} })
 Args:
   - code: string (required) - The code to review
   - hints: array (optional) - Keywords to help select personas
@@ -109,7 +109,7 @@ Fast review with 2 automatically-selected personas. Good for quick feedback.
 
 ### Focused Review (Single Expert Deep-Dive)
 ```
-Tool: mcp__lootbox__deep_review__focused_review
+Tool: mcp__cm__call_tool({ name: "deep_review_focused_review", args: {...} })
 Args:
   - code: string (required) - The code to review
   - persona: string (required) - The specific reviewer persona to use
@@ -120,7 +120,7 @@ In-depth review from a single expert perspective. Use when you want one persona'
 
 ### Review Council (Debate on a Question)
 ```
-Tool: mcp__lootbox__deep_review__review_council
+Tool: mcp__cm__call_tool({ name: "deep_review_review_council", args: {...} })
 Args:
   - code: string (required) - The code in question
   - question: string (required) - Specific question about the code
@@ -131,14 +131,14 @@ Convene a council of experts to debate a specific question about code. Returns i
 
 ### List Reviewers
 ```
-Tool: mcp__lootbox__deep_review__list_reviewers
+Tool: mcp__cm__call_tool({ name: "deep_review_list_reviewers", args: {...} })
 Args: none
 ```
 List all available reviewer personas with their focus areas and tags.
 
 ### Suggest Reviewers
 ```
-Tool: mcp__lootbox__deep_review__suggest_reviewers
+Tool: mcp__cm__call_tool({ name: "deep_review_suggest_reviewers", args: {...} })
 Args:
   - hints: array (required) - Keywords describing what you want reviewed
   - code: string (optional) - Code sample to analyze for characteristics
@@ -150,7 +150,7 @@ Get suggestions for which reviewers would be most relevant for your code.
 
 ### Comprehensive Code Review
 ```
-Use: mcp__lootbox__deep_review__deep_review
+Use: mcp__cm__call_tool({ name: "deep_review_deep_review", args: {...} })
 Args:
   code: "[paste your code here]"
   depth: "thorough"
@@ -160,7 +160,7 @@ Get 5 different expert perspectives with full synthesis.
 
 ### Quick Performance Review
 ```
-Use: mcp__lootbox__deep_review__quick_review
+Use: mcp__cm__call_tool({ name: "deep_review_quick_review", args: {...} })
 Args:
   code: "[hot path code]"
   hints: ["performance", "optimization"]
@@ -169,7 +169,7 @@ Auto-selects Carmack and perf personas for fast feedback.
 
 ### Get Fowler's Opinion on Refactoring
 ```
-Use: mcp__lootbox__deep_review__focused_review
+Use: mcp__cm__call_tool({ name: "deep_review_focused_review", args: {...} })
 Args:
   code: "[legacy code with code smells]"
   persona: "fowler"
@@ -179,7 +179,7 @@ Deep-dive with Martin Fowler's refactoring perspective.
 
 ### Council Debate on Architecture
 ```
-Use: mcp__lootbox__deep_review__review_council
+Use: mcp__cm__call_tool({ name: "deep_review_review_council", args: {...} })
 Args:
   code: "[service implementation]"
   question: "Should this be split into multiple services or kept as a monolith?"
@@ -189,7 +189,7 @@ Distributed systems expert, architecture expert, and pragmatist debate.
 
 ### Find the Right Reviewers
 ```
-Use: mcp__lootbox__deep_review__suggest_reviewers
+Use: mcp__cm__call_tool({ name: "deep_review_suggest_reviewers", args: {...} })
 Args:
   hints: ["react hooks", "state management", "performance"]
   code: "[optional code sample]"

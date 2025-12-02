@@ -1,13 +1,13 @@
 ---
 name: memory
-description: "CRITICAL: Always use this skill when user mentions ANY of: remember, recall, memory, forget, save, store, note, learn, know, knew, context, previous, history, insight, preference, decision, capture, record, log, track. Also use when user states facts about themselves like 'I prefer X' or 'I use Y' or 'I like Z'. This skill MUST be invoked for ANY request involving persistent knowledge, user preferences, or recalling past information. Uses lootbox code-mode tools to save and retrieve knowledge."
+description: "CRITICAL: Always use this skill when user mentions ANY of: remember, recall, memory, forget, save, store, note, learn, know, knew, context, previous, history, insight, preference, decision, capture, record, log, track. Also use when user states facts about themselves like 'I prefer X' or 'I use Y' or 'I like Z'. This skill MUST be invoked for ANY request involving persistent knowledge, user preferences, or recalling past information. Uses cm code-mode tools to save and retrieve knowledge."
 ---
 
 
 
 # Persistent Memory Skill (Code-Mode)
 
-This skill enables persistent knowledge management across all Claude Code sessions using basic-memory via lootbox code-mode. All knowledge is stored as human-readable Markdown files.
+This skill enables persistent knowledge management across all Claude Code sessions using basic-memory via cm code-mode. All knowledge is stored as human-readable Markdown files.
 
 ## When to Use This Skill
 
@@ -20,13 +20,13 @@ Activate this skill IMMEDIATELY when the user:
 - References "memory", "what do I know about", "what did we discuss"
 - States preferences like "I prefer X" or "I like Y" or "I always use Z"
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
-These tools are accessed via the lootbox MCP bridge (NOT direct basic-memory MCP):
+These tools are accessed via the cm MCP bridge (NOT direct basic-memory MCP):
 
 ### Writing Memories
 ```
-Tool: mcp__lootbox__basic_memory__write_memory
+Tool: mcp__cm__call_tool({ name: "memory_write", args: {...} })
 Args:
   - title: string (required) - The title of the memory
   - content: string (required) - The markdown content
@@ -36,14 +36,14 @@ Args:
 
 ### Reading Memories
 ```
-Tool: mcp__lootbox__basic_memory__read_memory
+Tool: mcp__cm__call_tool({ name: "memory_read", args: {...} })
 Args:
   - permalink: string (required) - The permalink/path (e.g., "my-note" or "memories/my-note")
 ```
 
 ### Searching Memories
 ```
-Tool: mcp__lootbox__basic_memory__search_memories
+Tool: mcp__cm__call_tool({ name: "memory_search", args: {...} })
 Args:
   - query: string (required) - The search query
   - page_size: number (optional, default: 10) - Max results to return
@@ -51,24 +51,24 @@ Args:
 
 ### Listing Recent Memories
 ```
-Tool: mcp__lootbox__basic_memory__list_memories
+Tool: mcp__cm__call_tool({ name: "memory_list", args: {...} })
 Args:
   - page_size: number (optional, default: 10) - Max items to return
 ```
 
 ### Building Context
 ```
-Tool: mcp__lootbox__basic_memory__build_context
+Tool: mcp__cm__call_tool({ name: "memory_build_context", args: {...} })
 Args:
   - topic: string (required) - The topic to build context for
 ```
 
 ### Sync & Status
 ```
-Tool: mcp__lootbox__basic_memory__sync_memories
+Tool: mcp__cm__call_tool({ name: "memory_sync", args: {...} })
 Args: (none)
 
-Tool: mcp__lootbox__basic_memory__memory_status
+Tool: mcp__cm__call_tool({ name: "memory_status", args: {...} })
 Args: (none)
 ```
 
@@ -176,4 +176,4 @@ When a user says things like:
 - "I always use X for Y..."
 - "Keep in mind that..."
 
-You MUST immediately call `mcp__lootbox__basic_memory__write_memory` to store this information. Do NOT just acknowledge it verbally - actually persist it!
+You MUST immediately call `mcp__cm__call_tool({ name: "memory_write", args: {...} })` to store this information. Do NOT just acknowledge it verbally - actually persist it!

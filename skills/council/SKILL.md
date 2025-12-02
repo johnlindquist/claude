@@ -38,11 +38,11 @@ Query Claude (Opus 4.5), Codex (GPT-5.1-Codex-Max), and Gemini (2.5 Pro) simulta
 | **Codex** | GPT-5.1-Codex-Max (xhigh) | Best for autonomous software engineering |
 | **Gemini** | Pro | Best for reasoning, 1M context window |
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Ask the Council
 ```
-Tool: mcp__lootbox__council__ask
+Tool: mcp__cm__call_tool({ name: "council_ask", args: {...} })
 Args:
   - question: string (required) - The question to ask all agents
   - agents: array (optional) - Which agents to query ["claude", "codex", "gemini"] (defaults to all)
@@ -55,7 +55,7 @@ Query multiple agents in parallel and get all responses. **NEW:** Now supports r
 
 ### Compare Responses (Formatted)
 ```
-Tool: mcp__lootbox__council__compare
+Tool: mcp__cm__call_tool({ name: "council_compare", args: {...} })
 Args:
   - question: string (required) - The question to ask all agents
   - agents: array (optional) - Which agents to query (defaults to all)
@@ -65,14 +65,14 @@ Get a formatted markdown comparison of all agent responses.
 
 ### List Available Agents
 ```
-Tool: mcp__lootbox__council__list_agents
+Tool: mcp__cm__call_tool({ name: "council_list_agents", args: {...} })
 Args: none
 ```
 Get information about available council agents.
 
 ### Query Single Agent
 ```
-Tool: mcp__lootbox__council__query_single
+Tool: mcp__cm__call_tool({ name: "council_query_single", args: {...} })
 Args:
   - agent: string (required) - Which agent to query: "claude", "codex", or "gemini"
   - question: string (required) - The question to ask
@@ -86,7 +86,7 @@ Query a single agent (useful for testing or when you only need one perspective).
 
 ### Debate Mode (Multi-Round Critique)
 ```
-Tool: mcp__lootbox__council__debate
+Tool: mcp__cm__call_tool({ name: "council_debate", args: {...} })
 Args:
   - question: string (required) - The question to debate
   - agents: array (optional) - Which agents to include (defaults to all)
@@ -102,7 +102,7 @@ Great for stress-testing ideas and finding edge cases!
 
 ### Consensus Detection
 ```
-Tool: mcp__lootbox__council__consensus
+Tool: mcp__cm__call_tool({ name: "council_consensus", args: {...} })
 Args:
   - question: string (required) - The question to analyze
   - agents: array (optional) - Which agents to query (defaults to all)
@@ -116,7 +116,7 @@ Args:
 
 ### Devil's Advocate Mode
 ```
-Tool: mcp__lootbox__council__devils_advocate
+Tool: mcp__cm__call_tool({ name: "council_devils_advocate", args: {...} })
 Args:
   - question: string (required) - The idea/proposal to stress-test
   - contrarian: string (optional) - Which agent should be devil's advocate (default: random)
@@ -130,7 +130,7 @@ Args:
 
 ### List Role Presets
 ```
-Tool: mcp__lootbox__council__list_role_presets
+Tool: mcp__cm__call_tool({ name: "council_list_role_presets", args: {...} })
 Args: none
 ```
 Get all available role presets with their descriptions.
@@ -151,14 +151,14 @@ Get all available role presets with their descriptions.
 
 ### Get Diverse Perspectives on Architecture
 ```
-Use: mcp__lootbox__council__compare
+Use: mcp__cm__call_tool({ name: "council_compare", args: {...} })
 Args:
   question: "What's the best way to implement a caching layer for a high-traffic API? Consider Redis, Memcached, and in-memory options."
 ```
 
 ### Validate a Technical Decision
 ```
-Use: mcp__lootbox__council__ask
+Use: mcp__cm__call_tool({ name: "council_ask", args: {...} })
 Args:
   question: "Is it a good idea to use microservices for a team of 3 developers building an MVP?"
   include_summary: true
@@ -166,14 +166,14 @@ Args:
 
 ### Code Review from Multiple Perspectives
 ```
-Use: mcp__lootbox__council__compare
+Use: mcp__cm__call_tool({ name: "council_compare", args: {...} })
 Args:
   question: "Review this function for potential issues:\n\nfunction processUser(user) {\n  const data = JSON.parse(user);\n  db.query(`SELECT * FROM users WHERE id = ${data.id}`);\n  return data;\n}"
 ```
 
 ### Quick Check with Specific Agents
 ```
-Use: mcp__lootbox__council__ask
+Use: mcp__cm__call_tool({ name: "council_ask", args: {...} })
 Args:
   question: "What's the time complexity of this algorithm?"
   agents: ["claude", "gemini"]
@@ -181,7 +181,7 @@ Args:
 
 ### 🆕 Debate an Architecture Decision
 ```
-Use: mcp__lootbox__council__debate
+Use: mcp__cm__call_tool({ name: "council_debate", args: {...} })
 Args:
   question: "Should we use microservices or a monolith for our e-commerce platform?"
   rounds: 2
@@ -190,7 +190,7 @@ Agents will provide initial answers, then critique each other's reasoning.
 
 ### 🆕 Find Consensus on Best Practices
 ```
-Use: mcp__lootbox__council__consensus
+Use: mcp__cm__call_tool({ name: "council_consensus", args: {...} })
 Args:
   question: "What are the essential security practices for a REST API?"
 ```
@@ -198,7 +198,7 @@ Returns structured agreement/disagreement analysis with confidence level.
 
 ### 🆕 Stress-Test a Proposal with Devil's Advocate
 ```
-Use: mcp__lootbox__council__devils_advocate
+Use: mcp__cm__call_tool({ name: "council_devils_advocate", args: {...} })
 Args:
   question: "We should migrate our database from PostgreSQL to MongoDB for better scalability."
   contrarian: "gemini"
@@ -207,7 +207,7 @@ Gemini will argue against the proposal while others analyze constructively.
 
 ### 🆕 Security Audit with Role Preset
 ```
-Use: mcp__lootbox__council__ask
+Use: mcp__cm__call_tool({ name: "council_ask", args: {...} })
 Args:
   question: "Review this authentication flow for security issues: [code here]"
   role_preset: "security"
@@ -216,7 +216,7 @@ Each agent uses their security-focused persona (architect, pentester, compliance
 
 ### 🆕 Code Review with Expert Personas
 ```
-Use: mcp__lootbox__council__ask
+Use: mcp__cm__call_tool({ name: "council_ask", args: {...} })
 Args:
   question: "Review this React component for best practices"
   role_preset: "review"

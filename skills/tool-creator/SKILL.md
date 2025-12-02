@@ -1,21 +1,21 @@
 ---
 name: tool-creator
-description: Guide for creating new lootbox tools and skills. Use when user wants to create a tool, add a new capability, extend lootbox, or asks how to create tools/skills.
+description: Guide for creating new cm tools and skills. Use when user wants to create a tool, add a new capability, extend cm, or asks how to create tools/skills.
 ---
 
 # Tool Creator Skill
 
-A step-by-step guide for creating new lootbox tools and skills. This skill emphasizes **learning from existing examples** rather than static templates.
+A step-by-step guide for creating new cm tools and skills. This skill emphasizes **learning from existing examples** rather than static templates.
 
 ## When to Use This Skill
 
 Activate when user wants to:
 - Create a new tool or skill
-- Add new capability to lootbox
+- Add new capability to cm
 - Understand how tools/skills work
-- Extend lootbox functionality
+- Extend cm functionality
 
-**Trigger phrases:** "create a tool", "make a tool", "new tool", "create a skill", "add lootbox tool", "extend lootbox", "how to create tool"
+**Trigger phrases:** "create a tool", "make a tool", "new tool", "create a skill", "add cm tool", "extend cm", "how to create tool"
 
 ---
 
@@ -27,11 +27,11 @@ Activate when user wants to:
 
 | File | Purpose |
 |------|---------|
-| `.lootbox/tools/gemini.ts` | Complete tool example with all patterns |
-| `.lootbox/tools/shared/logging.ts` | Shared logging utilities |
-| `.lootbox/tools/shared/types.ts` | Common types (ProgressCallback, etc.) |
-| `.lootbox/tools/basic_memory.ts` | CLI tool integration example |
-| `.lootbox/tools/chrome_devtools.ts` | WebSocket/process management example |
+| `.cm/tools/gemini.ts` | Complete tool example with all patterns |
+| `.cm/tools/shared/logging.ts` | Shared logging utilities |
+| `.cm/tools/shared/types.ts` | Common types (ProgressCallback, etc.) |
+| `.cm/tools/basic_memory.ts` | CLI tool integration example |
+| `.cm/tools/chrome_devtools.ts` | WebSocket/process management example |
 
 **Key patterns to observe:**
 ```typescript
@@ -70,7 +70,7 @@ export async function my_function(args: {
 
 ### Step 2: Create the Tool File
 
-**Location:** `.lootbox/tools/<tool_name>.ts`
+**Location:** `.cm/tools/<tool_name>.ts`
 
 1. Create the file following patterns from Step 1
 2. Use snake_case for:
@@ -117,7 +117,7 @@ Brief overview.
 
 ### tool_name
 ` ` `
-Tool: mcp__lootbox__namespace__tool_name
+Tool: mcp__cm__call_tool({ name: "namespace_tool_name", args: {...} })
 Args:
   - arg_name: type (required/optional) - description
 ` ` `
@@ -145,7 +145,7 @@ Add to the `permissions.allow` array:
     "allow": [
       "Skill(existing-skill)",
       "Skill(your-new-skill)",  // <-- Add this
-      "mcp__lootbox"
+      "mcp__cm"
     ]
   }
 }
@@ -165,7 +165,7 @@ Add an entry following this format:
 ## Quick Reference: Tool Structure
 
 ```
-.lootbox/tools/
+.cm/tools/
 ├── shared/
 │   ├── index.ts         # Re-exports all shared utilities
 │   ├── logging.ts       # createLogger() function
@@ -191,7 +191,7 @@ Add an entry following this format:
 
 Before considering the tool/skill complete:
 
-- [ ] Tool file created in `.lootbox/tools/`
+- [ ] Tool file created in `.cm/tools/`
 - [ ] Uses `createLogger()` from shared
 - [ ] All functions export async with typed args/returns
 - [ ] Error handling with `extractErrorMessage()`
@@ -208,11 +208,11 @@ Before considering the tool/skill complete:
 
 ### 1. Study existing tools
 ```
-Read .lootbox/tools/gemini.ts
-Read .lootbox/tools/shared/logging.ts
+Read .cm/tools/gemini.ts
+Read .cm/tools/shared/logging.ts
 ```
 
-### 2. Create `.lootbox/tools/weather.ts`
+### 2. Create `.cm/tools/weather.ts`
 ```typescript
 import { createLogger, extractErrorMessage } from "./shared/index.ts";
 
@@ -251,7 +251,7 @@ description: Get weather forecasts. Use when user asks about weather, forecast, 
 
 ### get_forecast
 ` ` `
-Tool: mcp__lootbox__weather__get_forecast
+Tool: mcp__cm__call_tool({ name: "weather_get_forecast", args: {...} })
 Args:
   - location: string (required) - City or location name
   - days: number (optional, default: 3) - Days to forecast

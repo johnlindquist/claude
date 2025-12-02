@@ -27,7 +27,7 @@ npm install -g promptfoo
 
 ### init_eval
 ```
-Tool: mcp__lootbox__promptfoo__init_eval
+Tool: mcp__cm__call_tool({ name: "promptfoo_init_eval", args: {...} })
 Args:
   - name: string (required) - Name of the evaluation project
   - directory: string (optional) - Directory to create project in
@@ -37,7 +37,7 @@ Initialize a new promptfoo evaluation project with Claude Code provider.
 
 ### run_eval
 ```
-Tool: mcp__lootbox__promptfoo__run_eval
+Tool: mcp__cm__call_tool({ name: "promptfoo_run_eval", args: {...} })
 Args:
   - config_path: string (required) - Path to promptfooconfig.yaml
   - output_path: string (optional) - Path for results output
@@ -48,7 +48,7 @@ Run a promptfoo evaluation. Returns pass/fail summary.
 
 ### view_results
 ```
-Tool: mcp__lootbox__promptfoo__view_results
+Tool: mcp__cm__call_tool({ name: "promptfoo_view_results", args: {...} })
 Args:
   - results_path: string (optional) - Path to results.json
   - port: number (optional, default: 15500) - Port for viewer
@@ -57,7 +57,7 @@ Launch the promptfoo web UI to view results.
 
 ### add_test
 ```
-Tool: mcp__lootbox__promptfoo__add_test
+Tool: mcp__cm__call_tool({ name: "promptfoo_add_test", args: {...} })
 Args:
   - config_path: string (required) - Path to promptfooconfig.yaml
   - prompt: string (optional) - New prompt to test
@@ -70,7 +70,7 @@ Add a test case to an existing evaluation.
 
 ### get_results_summary
 ```
-Tool: mcp__lootbox__promptfoo__get_results_summary
+Tool: mcp__cm__call_tool({ name: "promptfoo_get_results_summary", args: {...} })
 Args:
   - results_path: string (required) - Path to results.json
 ```
@@ -78,7 +78,7 @@ Get a detailed summary of evaluation results including failures.
 
 ### list_evals
 ```
-Tool: mcp__lootbox__promptfoo__list_evals
+Tool: mcp__cm__call_tool({ name: "promptfoo_list_evals", args: {...} })
 Args:
   - directory: string (optional) - Directory to search
 ```
@@ -157,7 +157,7 @@ This means you're testing prompts exactly as they'd run in Claude Code.
 
 ## File Locations
 
-- Eval projects: `~/.lootbox-evals/<name>/`
+- Eval projects: `~/.cm-evals/<name>/`
 - Config: `promptfooconfig.yaml`
 - Results: `results.json`
 - Provider: `claude-code-provider.js`

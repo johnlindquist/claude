@@ -5,7 +5,7 @@ description: Control and inspect Chrome browser using Chrome DevTools Protocol -
 
 # Chrome DevTools Skill (Code-Mode)
 
-Complete Chrome browser automation and debugging using the Chrome DevTools Protocol. This skill provides access to all Chrome DevTools capabilities for web development, testing, and debugging tasks via lootbox code-mode tools.
+Complete Chrome browser automation and debugging using the Chrome DevTools Protocol. This skill provides access to all Chrome DevTools capabilities for web development, testing, and debugging tasks via cm code-mode tools.
 
 ## When to Use This Skill
 
@@ -17,32 +17,32 @@ Activate this skill when the user:
 - Asks to emulate mobile devices or test responsive designs
 - Wants to inspect or analyze web pages
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Navigation Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__navigate_page
+Tool: mcp__cm__call_tool({ name: "chrome_navigate_page", args: {...} })
 Args:
   - url: string (required) - The URL to navigate to
   - pageId: string (optional) - Specific page/tab ID
 
-Tool: mcp__lootbox__chrome_devtools__new_page
+Tool: mcp__cm__call_tool({ name: "chrome_new_page", args: {...} })
 Args:
   - url: string (optional) - URL to open in new tab
 
-Tool: mcp__lootbox__chrome_devtools__close_page
+Tool: mcp__cm__call_tool({ name: "chrome_close_page", args: {...} })
 Args:
   - pageId: string (required) - Page/tab ID to close
 
-Tool: mcp__lootbox__chrome_devtools__list_pages
+Tool: mcp__cm__call_tool({ name: "chrome_list_pages", args: {...} })
 Args: none - Returns all open tabs
 
-Tool: mcp__lootbox__chrome_devtools__select_page
+Tool: mcp__cm__call_tool({ name: "chrome_select_page", args: {...} })
 Args:
   - pageId: string (required) - Page/tab ID to focus
 
-Tool: mcp__lootbox__chrome_devtools__wait_for
+Tool: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
 Args:
   - condition: string (required) - "load", "networkidle", or CSS selector
   - timeout: number (optional) - Max wait time in ms
@@ -52,48 +52,48 @@ Args:
 ### Interaction Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__click
+Tool: mcp__cm__call_tool({ name: "chrome_click", args: {...} })
 Args:
   - selector: string (required) - CSS selector to click
   - button: string (optional) - "left", "right", "middle"
   - clickCount: number (optional) - 1 for single, 2 for double
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__fill
+Tool: mcp__cm__call_tool({ name: "chrome_fill", args: {...} })
 Args:
   - selector: string (required) - CSS selector for input
   - value: string (required) - Text to enter
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__fill_form
+Tool: mcp__cm__call_tool({ name: "chrome_fill_form", args: {...} })
 Args:
   - fields: object (required) - Map of selector to value
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__press_key
+Tool: mcp__cm__call_tool({ name: "chrome_press_key", args: {...} })
 Args:
   - key: string (required) - "Enter", "Tab", "Escape", etc.
   - modifiers: array (optional) - ["Control"], ["Shift"], ["Meta"]
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__hover
+Tool: mcp__cm__call_tool({ name: "chrome_hover", args: {...} })
 Args:
   - selector: string (required) - CSS selector to hover
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__drag
+Tool: mcp__cm__call_tool({ name: "chrome_drag", args: {...} })
 Args:
   - sourceSelector: string (required) - Element to drag from
   - targetSelector: string (required) - Element to drag to
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__upload_file
+Tool: mcp__cm__call_tool({ name: "chrome_upload_file", args: {...} })
 Args:
   - selector: string (required) - File input selector
   - filePath: string (required) - Absolute path to file
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__handle_dialog
+Tool: mcp__cm__call_tool({ name: "chrome_handle_dialog", args: {...} })
 Args:
   - action: string (required) - "accept" or "dismiss"
   - promptText: string (optional) - Text for prompt dialogs
@@ -103,27 +103,27 @@ Args:
 ### Debugging Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__list_console_messages
+Tool: mcp__cm__call_tool({ name: "chrome_list_console_messages", args: {...} })
 Args:
   - pageId: string (optional)
   - types: array (optional) - ["log", "warn", "error", "info"]
 
-Tool: mcp__lootbox__chrome_devtools__get_console_message
+Tool: mcp__cm__call_tool({ name: "chrome_get_console_message", args: {...} })
 Args:
   - messageId: string (required) - Message ID or index
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__list_network_requests
+Tool: mcp__cm__call_tool({ name: "chrome_list_network_requests", args: {...} })
 Args:
   - pageId: string (optional)
   - filter: string (optional) - URL pattern, "status:4xx", etc.
 
-Tool: mcp__lootbox__chrome_devtools__get_network_request
+Tool: mcp__cm__call_tool({ name: "chrome_get_network_request", args: {...} })
 Args:
   - requestId: string (required) - Request ID
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__evaluate_script
+Tool: mcp__cm__call_tool({ name: "chrome_evaluate_script", args: {...} })
 Args:
   - script: string (required) - JavaScript code to execute
   - returnByValue: boolean (optional) - Return result value
@@ -133,12 +133,12 @@ Args:
 ### Visual Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__take_screenshot
+Tool: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
 Args:
   - pageId: string (optional)
   - fullPage: boolean (optional) - Capture full page
 
-Tool: mcp__lootbox__chrome_devtools__take_snapshot
+Tool: mcp__cm__call_tool({ name: "chrome_take_snapshot", args: {...} })
 Args:
   - pageId: string (optional) - Capture DOM snapshot
 ```
@@ -146,12 +146,12 @@ Args:
 ### Emulation Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__emulate
+Tool: mcp__cm__call_tool({ name: "chrome_emulate", args: {...} })
 Args:
   - device: string (required) - Device name (e.g., "iPhone 13")
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__resize_page
+Tool: mcp__cm__call_tool({ name: "chrome_resize_page", args: {...} })
 Args:
   - width: number (required) - Viewport width
   - height: number (required) - Viewport height
@@ -161,15 +161,15 @@ Args:
 ### Performance Tools
 
 ```
-Tool: mcp__lootbox__chrome_devtools__performance_start_trace
+Tool: mcp__cm__call_tool({ name: "chrome_performance_start_trace", args: {...} })
 Args:
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__performance_stop_trace
+Tool: mcp__cm__call_tool({ name: "chrome_performance_stop_trace", args: {...} })
 Args:
   - pageId: string (optional)
 
-Tool: mcp__lootbox__chrome_devtools__performance_analyze_insight
+Tool: mcp__cm__call_tool({ name: "chrome_performance_analyze_insight", args: {...} })
 Args:
   - pageId: string (optional)
 ```
@@ -178,54 +178,54 @@ Args:
 
 ### Take a Screenshot
 ```
-1. Navigate: mcp__lootbox__chrome_devtools__navigate_page
+1. Navigate: mcp__cm__call_tool({ name: "chrome_navigate_page", args: {...} })
      url: "https://example.com"
-2. Wait: mcp__lootbox__chrome_devtools__wait_for
+2. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
      condition: "networkidle"
-3. Screenshot: mcp__lootbox__chrome_devtools__take_screenshot
+3. Screenshot: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
 ```
 
 ### Fill and Submit a Form
 ```
 1. Navigate to form page
-2. Fill form: mcp__lootbox__chrome_devtools__fill_form
+2. Fill form: mcp__cm__call_tool({ name: "chrome_fill_form", args: {...} })
      fields: {"#email": "user@example.com", "#password": "pass123"}
-3. Submit: mcp__lootbox__chrome_devtools__click
+3. Submit: mcp__cm__call_tool({ name: "chrome_click", args: {...} })
      selector: "button[type='submit']"
-4. Wait: mcp__lootbox__chrome_devtools__wait_for
+4. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
      condition: "networkidle"
 ```
 
 ### Debug Network Issues
 ```
 1. Navigate to page
-2. List requests: mcp__lootbox__chrome_devtools__list_network_requests
+2. List requests: mcp__cm__call_tool({ name: "chrome_list_network_requests", args: {...} })
      filter: "status:4xx,5xx"
-3. Get details: mcp__lootbox__chrome_devtools__get_network_request
+3. Get details: mcp__cm__call_tool({ name: "chrome_get_network_request", args: {...} })
      requestId: <failed-request-id>
 ```
 
 ### Check Console Errors
 ```
 1. Navigate to page
-2. Get errors: mcp__lootbox__chrome_devtools__list_console_messages
+2. Get errors: mcp__cm__call_tool({ name: "chrome_list_console_messages", args: {...} })
      types: ["error"]
 ```
 
 ### Test Mobile Viewport
 ```
-1. Emulate: mcp__lootbox__chrome_devtools__emulate
+1. Emulate: mcp__cm__call_tool({ name: "chrome_emulate", args: {...} })
      device: "iPhone 13"
 2. Navigate to page
-3. Screenshot: mcp__lootbox__chrome_devtools__take_screenshot
+3. Screenshot: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
 ```
 
 ### Performance Analysis
 ```
-1. Start trace: mcp__lootbox__chrome_devtools__performance_start_trace
+1. Start trace: mcp__cm__call_tool({ name: "chrome_performance_start_trace", args: {...} })
 2. Navigate and interact with page
-3. Stop trace: mcp__lootbox__chrome_devtools__performance_stop_trace
-4. Analyze: mcp__lootbox__chrome_devtools__performance_analyze_insight
+3. Stop trace: mcp__cm__call_tool({ name: "chrome_performance_stop_trace", args: {...} })
+4. Analyze: mcp__cm__call_tool({ name: "chrome_performance_analyze_insight", args: {...} })
 ```
 
 ## Example Prompts That Trigger This Skill

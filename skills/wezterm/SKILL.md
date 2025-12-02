@@ -33,13 +33,13 @@ Generate, customize, and optimize WezTerm terminal emulator configurations. WezT
 
 **Debug Overlay:** Press `CTRL+SHIFT+L` for Lua REPL and logs
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### Configuration Generation
 
 #### generate_config
 ```
-Tool: mcp__lootbox__wezterm__generate_config
+Tool: mcp__cm__call_tool({ name: "wezterm_generate_config", args: {...} })
 Args:
   - color_scheme: string (optional, default: "Catppuccin Mocha")
   - font: string (optional, default: "JetBrains Mono")
@@ -53,7 +53,7 @@ Generate a complete WezTerm configuration with specified preferences.
 
 #### generate_keybindings
 ```
-Tool: mcp__lootbox__wezterm__generate_keybindings
+Tool: mcp__cm__call_tool({ name: "wezterm_generate_keybindings", args: {...} })
 Args:
   - style: "tmux" | "vim" | "emacs" | "minimal" (optional, default: "tmux")
   - leader: string (optional, default: "a")
@@ -63,7 +63,7 @@ Generate keybindings based on preferred style.
 
 #### generate_ssh_domain
 ```
-Tool: mcp__lootbox__wezterm__generate_ssh_domain
+Tool: mcp__cm__call_tool({ name: "wezterm_generate_ssh_domain", args: {...} })
 Args:
   - name: string (required) - Domain name
   - host: string (required) - Remote hostname or IP
@@ -77,7 +77,7 @@ Generate SSH domain configuration for persistent remote sessions.
 
 #### get_snippet
 ```
-Tool: mcp__lootbox__wezterm__get_snippet
+Tool: mcp__cm__call_tool({ name: "wezterm_get_snippet", args: {...} })
 Args:
   - name: string (required) - Snippet name
 ```
@@ -115,13 +115,13 @@ Get a specific configuration snippet.
 
 #### list_snippets
 ```
-Tool: mcp__lootbox__wezterm__list_snippets
+Tool: mcp__cm__call_tool({ name: "wezterm_list_snippets", args: {...} })
 ```
 List all available configuration snippets with descriptions.
 
 #### get_layout
 ```
-Tool: mcp__lootbox__wezterm__get_layout
+Tool: mcp__cm__call_tool({ name: "wezterm_get_layout", args: {...} })
 Args:
   - name: string (required) - Layout name
 ```
@@ -136,7 +136,7 @@ Get a layout template.
 
 #### list_layouts
 ```
-Tool: mcp__lootbox__wezterm__list_layouts
+Tool: mcp__cm__call_tool({ name: "wezterm_list_layouts", args: {...} })
 ```
 List all available layout templates.
 
@@ -144,7 +144,7 @@ List all available layout templates.
 
 #### list_color_schemes
 ```
-Tool: mcp__lootbox__wezterm__list_color_schemes
+Tool: mcp__cm__call_tool({ name: "wezterm_list_color_schemes", args: {...} })
 Args:
   - style: "dark" | "light" | "all" (optional, default: "all")
 ```
@@ -165,7 +165,7 @@ List popular color schemes with descriptions.
 
 #### get_help
 ```
-Tool: mcp__lootbox__wezterm__get_help
+Tool: mcp__cm__call_tool({ name: "wezterm_get_help", args: {...} })
 Args:
   - topic: "events" | "actions" | "fonts" | "colors" | "ssh" | "multiplexing" | "plugins" | "overview"
 ```
@@ -173,7 +173,7 @@ Get detailed help for a specific WezTerm topic.
 
 #### get_optimization_tips
 ```
-Tool: mcp__lootbox__wezterm__get_optimization_tips
+Tool: mcp__cm__call_tool({ name: "wezterm_get_optimization_tips", args: {...} })
 Args:
   - platform: "macos" | "linux" | "windows" (optional, default: "macos")
 ```
@@ -183,7 +183,7 @@ Get platform-specific performance optimization tips.
 
 #### read_config
 ```
-Tool: mcp__lootbox__wezterm__read_config
+Tool: mcp__cm__call_tool({ name: "wezterm_read_config", args: {...} })
 ```
 Read the current WezTerm configuration file.
 
@@ -195,7 +195,7 @@ Read the current WezTerm configuration file.
 
 ```typescript
 // Generate a complete config with custom preferences
-const result = await mcp__lootbox__wezterm__generate_config({
+const result = await mcp__cm__call_tool({ name: "wezterm_generate_config", args: {...} })({
   color_scheme: "Tokyo Night",
   font: "Fira Code",
   font_size: 13,
@@ -211,7 +211,7 @@ const result = await mcp__lootbox__wezterm__generate_config({
 
 ```typescript
 // Generate vim-style keybindings
-const bindings = await mcp__lootbox__wezterm__generate_keybindings({
+const bindings = await mcp__cm__call_tool({ name: "wezterm_generate_keybindings", args: {...} })({
   style: "vim",
   leader: "a",
   leader_mod: "CTRL"
@@ -222,7 +222,7 @@ const bindings = await mcp__lootbox__wezterm__generate_keybindings({
 
 ```typescript
 // Generate SSH domain for dev server
-const ssh = await mcp__lootbox__wezterm__generate_ssh_domain({
+const ssh = await mcp__cm__call_tool({ name: "wezterm_generate_ssh_domain", args: {...} })({
   name: "dev-server",
   host: "192.168.1.100",
   username: "ubuntu",
@@ -234,17 +234,17 @@ const ssh = await mcp__lootbox__wezterm__generate_ssh_domain({
 
 ```typescript
 // Get a dynamic theme snippet
-const theme = await mcp__lootbox__wezterm__get_snippet({
+const theme = await mcp__cm__call_tool({ name: "wezterm_get_snippet", args: {...} })({
   name: "dynamic_theme"
 });
 
 // Get status bar configuration
-const status = await mcp__lootbox__wezterm__get_snippet({
+const status = await mcp__cm__call_tool({ name: "wezterm_get_snippet", args: {...} })({
   name: "status_bar"
 });
 
 // Get performance settings
-const perf = await mcp__lootbox__wezterm__get_snippet({
+const perf = await mcp__cm__call_tool({ name: "wezterm_get_snippet", args: {...} })({
   name: "performance_webgpu"
 });
 ```
@@ -253,17 +253,17 @@ const perf = await mcp__lootbox__wezterm__get_snippet({
 
 ```typescript
 // Get overview of WezTerm
-const overview = await mcp__lootbox__wezterm__get_help({
+const overview = await mcp__cm__call_tool({ name: "wezterm_get_help", args: {...} })({
   topic: "overview"
 });
 
 // Learn about multiplexing
-const mux = await mcp__lootbox__wezterm__get_help({
+const mux = await mcp__cm__call_tool({ name: "wezterm_get_help", args: {...} })({
   topic: "multiplexing"
 });
 
 // Get optimization tips for macOS
-const tips = await mcp__lootbox__wezterm__get_optimization_tips({
+const tips = await mcp__cm__call_tool({ name: "wezterm_get_optimization_tips", args: {...} })({
   platform: "macos"
 });
 ```

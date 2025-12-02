@@ -18,11 +18,11 @@ Activate when the user:
 - Needs to see all imported files resolved into one document
 - Says "share my claude config" or similar
 
-## Lootbox Code-Mode Tools
+## cm Code-Mode Tools
 
 ### List Imports (Dry Run)
 ```
-Tool: mcp__lootbox__claude_bundle__list_claude_imports
+Tool: mcp__cm__call_tool({ name: "claude_bundle_list_claude_imports", args: {...} })
 Args:
   - source_path: string (optional, default: ~/.claude/CLAUDE.md) - Path to CLAUDE.md
   - include_skills: boolean (optional, default: true) - Include ~/.claude/skills/*/skill.md files
@@ -31,7 +31,7 @@ Returns a list of all files that would be included in the bundle.
 
 ### Create Bundle
 ```
-Tool: mcp__lootbox__claude_bundle__bundle_claude_md
+Tool: mcp__cm__call_tool({ name: "claude_bundle_bundle_claude_md", args: {...} })
 Args:
   - source_path: string (optional, default: ~/.claude/CLAUDE.md) - Path to CLAUDE.md
   - include_skills: boolean (optional, default: true) - Include ~/.claude/skills/*/skill.md files
@@ -40,7 +40,7 @@ Creates a bundled markdown string with all imports resolved inline. Returns the 
 
 ### Create Gist
 ```
-Tool: mcp__lootbox__claude_bundle__create_claude_gist
+Tool: mcp__cm__call_tool({ name: "claude_bundle_create_claude_gist", args: {...} })
 Args:
   - source_path: string (optional, default: ~/.claude/CLAUDE.md) - Path to CLAUDE.md
   - public: boolean (optional, default: false) - Whether the gist should be public
