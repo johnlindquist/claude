@@ -1,64 +1,49 @@
 # Claude Code Instructions
 
-## Imported Preferences
+## Core
 @~/.claude/facts.md
+@~/.claude/root.md
+
+## Skills
+@~/.claude/skills-rules.md
+
+## Requirements
 @~/.claude/preferences.md
 @~/.claude/cli-preferences.md
 @~/.claude/scripting-preferences.md
 @~/.claude/git-preferences.md
 @~/.claude/logging-preferences.md
+@~/.claude/root-cause-protocol.md
 
-## Code Mode Principles
-@~/.claude/code-mode-principles.md
+---
 
-## 🚨 MANDATORY: Use beads, NOT TodoWrite
+## Tool Denial Protocol (MANDATORY)
 
-**NEVER use the TodoWrite tool. ALWAYS use beads for task tracking.**
+When a tool call is **DENIED** by a hook with an alternative specified:
 
-```javascript
-// ❌ FORBIDDEN - Never use TodoWrite
-TodoWrite([{ content: "...", status: "pending" }])
+1. **STOP** - Do not proceed with any other tool calls
+2. **READ** the denial reason completely
+3. **EXECUTE** the specified alternative immediately
+4. **VERIFY** the alternative succeeded before continuing
 
-// ✅ REQUIRED - Always use beads
-mcp__cm__call_tool({ name: "beads_add", args: { title: "...", type: "task" } })
+### Examples
+
+```
+❌ WRONG: TodoWrite denied → Read(file) → continue working
+✅ RIGHT: TodoWrite denied → beads_add() → then continue
 ```
 
-**At the START of EVERY task:**
-```javascript
-mcp__cm__call_tool({ name: "beads_add", args: {
-  title: "Task description",
-  type: "task"  // or "feature", "bug", "epic"
-} })
+```
+❌ WRONG: "I'll use beads later" or "noted for future"
+✅ RIGHT: Immediately invoke the required alternative
 ```
 
-**Why beads over TodoWrite:**
-- Persists across sessions (TodoWrite is ephemeral)
-- Tracks dependencies between tasks
-- Git-backed audit trail
-- Multi-agent safe
+### Why This Matters
 
-**If beads returns `not_initialized`:** Run `bd init` in the project directory first.
+- Denial reasons are **MANDATORY INSTRUCTIONS**, not suggestions
+- The hook system tracks compliance
+- Ignoring denials degrades session quality and wastes context
+- Repeated violations may trigger escalating reminders
 
-## ⚠️ CRITICAL: Use cm Tools, NOT Built-in Tools
 
-**NEVER use built-in Claude Code tools when cm equivalents exist:**
 
-| Instead of (built-in) | Use (cm) |
-|----------------------|----------|
-| `WebSearch` | `mcp__cm__call_tool({ name: "gemini_web_search", args: { query: "..." } })` |
-| `WebFetch` | `mcp__cm__call_tool({ name: "gemini_lookup", args: { query: "..." } })` |
-| `TodoWrite` | `mcp__cm__call_tool({ name: "beads_add", args: { title: "..." } })` |
-
-**For ALL research/search/lookup tasks:**
-```
-mcp__cm__call_tool({ name: "gemini_research", args: { prompt: "..." } })
-mcp__cm__call_tool({ name: "gemini_web_search", args: { query: "..." } })
-mcp__cm__call_tool({ name: "gemini_lookup", args: { query: "..." } })
-mcp__cm__call_tool({ name: "gemini_get_news", args: { topic: "..." } })
-```
-
-**Why:** cm tools use Gemini's grounded search which provides better results and doesn't consume Claude's context with search UI overhead.
-
-## Skills Reference
-
-@~/.claude/skills-rules.md
