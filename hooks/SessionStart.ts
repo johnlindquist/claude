@@ -6,7 +6,7 @@ const input = await Bun.stdin.json() as SessionStartHookInput
 
 // Check for exhaustive mode from environment
 const exhaustiveMode = process.env.CLAUDE_EXHAUSTIVE === "true" ||
-                       process.env.CLAUDE_EXHAUSTIVE === "1"
+    process.env.CLAUDE_EXHAUSTIVE === "1"
 
 // Initialize session stats with exhaustive mode
 const stats = await initSessionStats(input.session_id)
@@ -45,6 +45,36 @@ if (!beadsDirExists) {
     if (initResult.exitCode === 0) {
         beadsInitialized = true
         beadsAutoInitialized = true
+    }
+}
+
+// If .beads exists and git is initialized, ensure .beads is in .gitignore
+if (beadsInitialized && gitInitialized) {
+    try {
+        const gitignorePath = ".gitignore"
+        const gitignoreFile = Bun.file(gitignorePath)
+        const gitignoreExists = await gitignoreFile.exists()
+
+        let gitignoreContent = gitignoreExists ? await gitignoreFile.text() : ""
+        const lines = gitignoreContent.split('\n')
+
+        // Check if .beads or .beads/ is already in .gitignore
+        const hasBeadsEntry = lines.some(line => {
+            const trimmed = line.trim()
+            return trimmed === '.beads' || trimmed === '.beads/'
+        })
+
+        if (!hasBeadsEntry) {
+            // Add .beads/ to .gitignore
+            const newEntry = '.beads/'
+            if (gitignoreContent && !gitignoreContent.endsWith('\n')) {
+                gitignoreContent += '\n'
+            }
+            gitignoreContent += newEntry + '\n'
+            await writeFile(gitignorePath, gitignoreContent)
+        }
+    } catch {
+        // Silently ignore errors with .gitignore manipulation
     }
 }
 

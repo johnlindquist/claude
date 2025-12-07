@@ -77,7 +77,16 @@ export function getReminder(
   const reminderIndex = (cycleNumber - 1) % reminders.length
 
   // Generate the reminder
-  const reminder = reminders[reminderIndex].generate(fullContext)
+  const reminderDef = reminders[reminderIndex]
+  if (!reminderDef) {
+    return {
+      shouldRemind: false,
+      reminder: null,
+      reminderIndex: -1,
+      debug,
+    }
+  }
+  const reminder = reminderDef.generate(fullContext)
 
   return {
     shouldRemind: reminder.shouldShow,

@@ -29,3 +29,5 @@ shell-snapshots/
 statsig/
 system-prompts/
 todos/
+*.backup*
+.beads/

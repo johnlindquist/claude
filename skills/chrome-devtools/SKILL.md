@@ -7,6 +7,21 @@ description: Control and inspect Chrome browser using Chrome DevTools Protocol -
 
 Complete Chrome browser automation and debugging using the Chrome DevTools Protocol. This skill provides access to all Chrome DevTools capabilities for web development, testing, and debugging tasks via cm code-mode tools.
 
+## Prerequisites
+
+**Chrome must be running with remote debugging enabled:**
+
+```bash
+# macOS
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222
+
+# Linux
+google-chrome --remote-debugging-port=9222
+
+# Windows
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222
+```
+
 ## When to Use This Skill
 
 Activate this skill when the user:
@@ -22,7 +37,7 @@ Activate this skill when the user:
 ### Navigation Tools
 
 ```
-Tool: mcp__cm__call_tool({ name: "chrome_navigate_page", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_navigate", args: {...} })
 Args:
   - url: string (required) - The URL to navigate to
   - pageId: string (optional) - Specific page/tab ID
@@ -44,8 +59,8 @@ Args:
 
 Tool: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
 Args:
-  - condition: string (required) - "load", "networkidle", or CSS selector
-  - timeout: number (optional) - Max wait time in ms
+  - selector: string (optional) - CSS selector to wait for
+  - timeout: number (optional) - Max wait time in ms (default 30000)
   - pageId: string (optional)
 ```
 
@@ -55,8 +70,6 @@ Args:
 Tool: mcp__cm__call_tool({ name: "chrome_click", args: {...} })
 Args:
   - selector: string (required) - CSS selector to click
-  - button: string (optional) - "left", "right", "middle"
-  - clickCount: number (optional) - 1 for single, 2 for double
   - pageId: string (optional)
 
 Tool: mcp__cm__call_tool({ name: "chrome_fill", args: {...} })
@@ -73,7 +86,7 @@ Args:
 Tool: mcp__cm__call_tool({ name: "chrome_press_key", args: {...} })
 Args:
   - key: string (required) - "Enter", "Tab", "Escape", etc.
-  - modifiers: array (optional) - ["Control"], ["Shift"], ["Meta"]
+  - modifiers: array (optional) - ["ctrl", "alt", "shift", "meta"]
   - pageId: string (optional)
 
 Tool: mcp__cm__call_tool({ name: "chrome_hover", args: {...} })
@@ -95,7 +108,7 @@ Args:
 
 Tool: mcp__cm__call_tool({ name: "chrome_handle_dialog", args: {...} })
 Args:
-  - action: string (required) - "accept" or "dismiss"
+  - accept: boolean (required) - true to accept, false to dismiss
   - promptText: string (optional) - Text for prompt dialogs
   - pageId: string (optional)
 ```
@@ -103,44 +116,46 @@ Args:
 ### Debugging Tools
 
 ```
-Tool: mcp__cm__call_tool({ name: "chrome_list_console_messages", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_console_messages", args: {...} })
 Args:
   - pageId: string (optional)
   - types: array (optional) - ["log", "warn", "error", "info"]
 
 Tool: mcp__cm__call_tool({ name: "chrome_get_console_message", args: {...} })
 Args:
-  - messageId: string (required) - Message ID or index
+  - index: number (required) - Message index
   - pageId: string (optional)
 
-Tool: mcp__cm__call_tool({ name: "chrome_list_network_requests", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_network_requests", args: {...} })
 Args:
   - pageId: string (optional)
-  - filter: string (optional) - URL pattern, "status:4xx", etc.
+  - filter: string (optional) - URL pattern
 
 Tool: mcp__cm__call_tool({ name: "chrome_get_network_request", args: {...} })
 Args:
   - requestId: string (required) - Request ID
   - pageId: string (optional)
 
-Tool: mcp__cm__call_tool({ name: "chrome_evaluate_script", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_evaluate", args: {...} })
 Args:
-  - script: string (required) - JavaScript code to execute
-  - returnByValue: boolean (optional) - Return result value
+  - script: string (optional) - JavaScript code to execute
+  - function: string (optional) - Function to call
+  - args: string (optional) - Arguments for the function
   - pageId: string (optional)
 ```
 
 ### Visual Tools
 
 ```
-Tool: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_screenshot", args: {...} })
 Args:
   - pageId: string (optional)
   - fullPage: boolean (optional) - Capture full page
 
-Tool: mcp__cm__call_tool({ name: "chrome_take_snapshot", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_snapshot", args: {...} })
 Args:
-  - pageId: string (optional) - Capture DOM snapshot
+  - selector: string (optional) - CSS selector (default: body)
+  - pageId: string (optional) - Capture DOM snapshot (HTML)
 ```
 
 ### Emulation Tools
@@ -148,10 +163,10 @@ Args:
 ```
 Tool: mcp__cm__call_tool({ name: "chrome_emulate", args: {...} })
 Args:
-  - device: string (required) - Device name (e.g., "iPhone 13")
+  - device: string (required) - Device name: "iphone", "iphone 12", "iphone 14", "ipad", "ipad pro", "desktop", "laptop", "pixel 5", "galaxy s21"
   - pageId: string (optional)
 
-Tool: mcp__cm__call_tool({ name: "chrome_resize_page", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_resize", args: {...} })
 Args:
   - width: number (required) - Viewport width
   - height: number (required) - Viewport height
@@ -161,15 +176,16 @@ Args:
 ### Performance Tools
 
 ```
-Tool: mcp__cm__call_tool({ name: "chrome_performance_start_trace", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_performance_start", args: {...} })
+Args:
+  - categories: array (optional) - Trace categories
+  - pageId: string (optional)
+
+Tool: mcp__cm__call_tool({ name: "chrome_performance_stop", args: {...} })
 Args:
   - pageId: string (optional)
 
-Tool: mcp__cm__call_tool({ name: "chrome_performance_stop_trace", args: {...} })
-Args:
-  - pageId: string (optional)
-
-Tool: mcp__cm__call_tool({ name: "chrome_performance_analyze_insight", args: {...} })
+Tool: mcp__cm__call_tool({ name: "chrome_performance_analyze", args: {...} })
 Args:
   - pageId: string (optional)
 ```
@@ -178,54 +194,45 @@ Args:
 
 ### Take a Screenshot
 ```
-1. Navigate: mcp__cm__call_tool({ name: "chrome_navigate_page", args: {...} })
-     url: "https://example.com"
-2. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
-     condition: "networkidle"
-3. Screenshot: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
+1. Navigate: mcp__cm__call_tool({ name: "chrome_navigate", args: { url: "https://example.com" } })
+2. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: { selector: "body" } })
+3. Screenshot: mcp__cm__call_tool({ name: "chrome_screenshot", args: {} })
 ```
 
 ### Fill and Submit a Form
 ```
 1. Navigate to form page
-2. Fill form: mcp__cm__call_tool({ name: "chrome_fill_form", args: {...} })
-     fields: {"#email": "user@example.com", "#password": "pass123"}
-3. Submit: mcp__cm__call_tool({ name: "chrome_click", args: {...} })
-     selector: "button[type='submit']"
-4. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: {...} })
-     condition: "networkidle"
+2. Fill form: mcp__cm__call_tool({ name: "chrome_fill_form", args: { fields: {"#email": "user@example.com", "#password": "pass123"} } })
+3. Submit: mcp__cm__call_tool({ name: "chrome_click", args: { selector: "button[type='submit']" } })
+4. Wait: mcp__cm__call_tool({ name: "chrome_wait_for", args: { selector: ".success-message" } })
 ```
 
 ### Debug Network Issues
 ```
 1. Navigate to page
-2. List requests: mcp__cm__call_tool({ name: "chrome_list_network_requests", args: {...} })
-     filter: "status:4xx,5xx"
-3. Get details: mcp__cm__call_tool({ name: "chrome_get_network_request", args: {...} })
-     requestId: <failed-request-id>
+2. List requests: mcp__cm__call_tool({ name: "chrome_network_requests", args: {} })
+3. Get details: mcp__cm__call_tool({ name: "chrome_get_network_request", args: { requestId: "<request-id>" } })
 ```
 
 ### Check Console Errors
 ```
 1. Navigate to page
-2. Get errors: mcp__cm__call_tool({ name: "chrome_list_console_messages", args: {...} })
-     types: ["error"]
+2. Get errors: mcp__cm__call_tool({ name: "chrome_console_messages", args: { types: ["error"] } })
 ```
 
 ### Test Mobile Viewport
 ```
-1. Emulate: mcp__cm__call_tool({ name: "chrome_emulate", args: {...} })
-     device: "iPhone 13"
+1. Emulate: mcp__cm__call_tool({ name: "chrome_emulate", args: { device: "iphone 14" } })
 2. Navigate to page
-3. Screenshot: mcp__cm__call_tool({ name: "chrome_take_screenshot", args: {...} })
+3. Screenshot: mcp__cm__call_tool({ name: "chrome_screenshot", args: {} })
 ```
 
 ### Performance Analysis
 ```
-1. Start trace: mcp__cm__call_tool({ name: "chrome_performance_start_trace", args: {...} })
+1. Start trace: mcp__cm__call_tool({ name: "chrome_performance_start", args: {} })
 2. Navigate and interact with page
-3. Stop trace: mcp__cm__call_tool({ name: "chrome_performance_stop_trace", args: {...} })
-4. Analyze: mcp__cm__call_tool({ name: "chrome_performance_analyze_insight", args: {...} })
+3. Stop trace: mcp__cm__call_tool({ name: "chrome_performance_stop", args: {} })
+4. Analyze: mcp__cm__call_tool({ name: "chrome_performance_analyze", args: {} })
 ```
 
 ## Example Prompts That Trigger This Skill
@@ -235,13 +242,26 @@ Args:
 - "Fill out the login form on staging.example.com"
 - "Check if there are any console errors on my site"
 - "What network requests fail on the dashboard page?"
-- "Test how my site looks on iPhone 13"
+- "Test how my site looks on iPhone 14"
 - "Analyze the performance of our homepage"
 - "Click the submit button and take a screenshot"
 
+## Troubleshooting
+
+### "Unable to connect" Error
+
+Chrome is not running with remote debugging. Start Chrome with:
+```bash
+/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --remote-debugging-port=9222
+```
+
+### "No browser page found" Error
+
+Chrome is running but no tabs are open. Open a tab in Chrome first or use `chrome_new_page`.
+
 ## Best Practices
 
-1. **Always wait after navigation** - Use `wait_for` with "networkidle" or specific selectors
+1. **Always wait after navigation** - Use `chrome_wait_for` with specific selectors
 2. **Use specific CSS selectors** - Prefer IDs and data-testid attributes
 3. **Take screenshots for verification** - Visual confirmation is valuable
 4. **Check console after interactions** - Verify no errors occurred
