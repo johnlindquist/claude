@@ -48,9 +48,15 @@ if (!beadsDirExists) {
     }
 }
 
-// Get ready work if beads is initialized
+// Get beads status and ready work if initialized
+let beadsStatusOutput = ""
 let beadsReadyOutput = ""
 if (beadsInitialized) {
+    // Get overall task status
+    const statusResult = await Bun.$`bd status`.nothrow().quiet()
+    beadsStatusOutput = statusResult.stdout.toString().trim()
+
+    // Get ready work items
     const readyResult = await Bun.$`bd ready --limit 5`.nothrow().quiet()
     beadsReadyOutput = readyResult.stdout.toString().trim()
 }
@@ -112,6 +118,13 @@ ${gitStatusOutput}
 // Notify if beads was auto-initialized
 if (beadsAutoInitialized) {
     contextParts.push(`<beads-init>✓ Beads auto-initialized for this project. Task tracking is now available.</beads-init>`)
+}
+
+// Inject beads status overview if available
+if (beadsInitialized && beadsStatusOutput) {
+    contextParts.push(`<beads-status>
+${beadsStatusOutput}
+</beads-status>`)
 }
 
 // Inject ready work if available
