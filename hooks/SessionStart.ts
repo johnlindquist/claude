@@ -48,36 +48,6 @@ if (!beadsDirExists) {
     }
 }
 
-// If .beads exists and git is initialized, ensure .beads is in .gitignore
-if (beadsInitialized && gitInitialized) {
-    try {
-        const gitignorePath = ".gitignore"
-        const gitignoreFile = Bun.file(gitignorePath)
-        const gitignoreExists = await gitignoreFile.exists()
-
-        let gitignoreContent = gitignoreExists ? await gitignoreFile.text() : ""
-        const lines = gitignoreContent.split('\n')
-
-        // Check if .beads or .beads/ is already in .gitignore
-        const hasBeadsEntry = lines.some(line => {
-            const trimmed = line.trim()
-            return trimmed === '.beads' || trimmed === '.beads/'
-        })
-
-        if (!hasBeadsEntry) {
-            // Add .beads/ to .gitignore
-            const newEntry = '.beads/'
-            if (gitignoreContent && !gitignoreContent.endsWith('\n')) {
-                gitignoreContent += '\n'
-            }
-            gitignoreContent += newEntry + '\n'
-            await writeFile(gitignorePath, gitignoreContent)
-        }
-    } catch {
-        // Silently ignore errors with .gitignore manipulation
-    }
-}
-
 // Get ready work if beads is initialized
 let beadsReadyOutput = ""
 if (beadsInitialized) {

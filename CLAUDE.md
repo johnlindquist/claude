@@ -14,6 +14,4 @@
 @~/.claude/scripting-preferences.md
 @~/.claude/git-preferences.md
 @~/.claude/logging-preferences.md
-@~/.claude/root-cause-protocol.md
-
-
+@~/.claude/root-cause-protocol.mdx
