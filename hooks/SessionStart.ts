@@ -1,11 +1,20 @@
 import type { SessionStartHookInput, SyncHookJSONOutput } from "@anthropic-ai/claude-agent-sdk"
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
-import { initSessionStats } from "./src/stats"
+import { initSessionStats, saveSessionStats, getSessionStats } from "./src/stats"
 
 const input = await Bun.stdin.json() as SessionStartHookInput
 
-// Initialize session stats
-await initSessionStats(input.session_id)
+// Check for exhaustive mode from environment
+const exhaustiveMode = process.env.CLAUDE_EXHAUSTIVE === "true" ||
+                       process.env.CLAUDE_EXHAUSTIVE === "1"
+
+// Initialize session stats with exhaustive mode
+const stats = await initSessionStats(input.session_id)
+if (exhaustiveMode) {
+    stats.exhaustiveMode = true
+    stats.exhaustiveDenialCount = 0
+    await saveSessionStats(input.session_id, stats)
+}
 
 const envFile = process.env.CLAUDE_ENV_FILE
 
@@ -74,7 +83,23 @@ if (gitInitialized) statusParts.push("git: ✓")
 else statusParts.push("git: ✗")
 if (beadsInitialized) statusParts.push("beads: ✓")
 else statusParts.push("beads: ✗")
+if (exhaustiveMode) statusParts.push("exhaustive: ✓")
 contextParts.push(`<session-env>${statusParts.join(", ")}</session-env>`)
+
+// Exhaustive mode notification
+if (exhaustiveMode) {
+    contextParts.push(`<exhaustive-mode>
+🔬 EXHAUSTIVE MODE ENABLED
+
+You are expected to be thorough and comprehensive. Do not stop until:
+- All angles have been explored
+- Multiple approaches have been tried
+- Edge cases have been considered
+- The solution is robust and complete
+
+The system will deny early stopping attempts to ensure thoroughness.
+</exhaustive-mode>`)
+}
 
 // Inject actual git status if there are changes
 if (gitInitialized && gitStatusOutput) {

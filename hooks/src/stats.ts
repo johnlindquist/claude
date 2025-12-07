@@ -7,6 +7,10 @@ export interface SessionStats {
   stopCount: number
   startTime: number
   lastPromptTime: number
+  /** Exhaustive mode - forces agent to continue working */
+  exhaustiveMode?: boolean
+  /** How many times stop has been denied in exhaustive mode */
+  exhaustiveDenialCount?: number
 }
 
 function getStatsFilePath(sessionId: string): string {
