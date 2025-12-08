@@ -161,6 +161,161 @@ function findSimilarTools(searchTerm: string, limit = 5): string[] {
         .map(s => s.tool)
 }
 
+// ============================================================
+// WORKTREE TOOL SCHEMA VALIDATION
+// Catches wrong parameter names BEFORE the tool fails
+// ============================================================
+interface ToolSchema {
+    required: string[]
+    optional?: string[]
+    arrayOf?: { required: string[]; optional?: string[] }
+    parameterFixes?: Record<string, { correctName: string; description: string }>
+}
+
+const WORKTREE_SCHEMAS: Record<string, ToolSchema> = {
+    worktree_list: {
+        required: [],
+        optional: ["verbose"]
+    },
+    worktree_create: {
+        required: ["branch"],
+        optional: ["path", "checkout", "install", "editor"],
+        parameterFixes: {
+            "name": { correctName: "branch", description: "Branch name for the worktree" },
+            "branch_name": { correctName: "branch", description: "Branch name for the worktree" }
+        }
+    },
+    worktree_remove: {
+        required: ["path_or_branch"],
+        optional: ["force"],
+        parameterFixes: {
+            "branch": { correctName: "path_or_branch", description: "Path or branch name to remove" },
+            "path": { correctName: "path_or_branch", description: "Path or branch name to remove" },
+            "name": { correctName: "path_or_branch", description: "Path or branch name to remove" },
+            "delete_branch": { correctName: "force", description: "Force removal (also deletes branch)" }
+        }
+    },
+    worktree_pr: {
+        required: ["pr"],
+        optional: ["install", "editor"],
+        parameterFixes: {
+            "pr_number": { correctName: "pr", description: "PR number or URL" },
+            "number": { correctName: "pr", description: "PR number or URL" }
+        }
+    },
+    worktree_batch_create: {
+        required: ["worktrees"],
+        arrayOf: { required: ["branch"], optional: ["path", "checkout"] },
+        parameterFixes: {
+            "branches": { correctName: "worktrees", description: "Array of { branch, path?, checkout? } objects" },
+            "items": { correctName: "worktrees", description: "Array of { branch, path?, checkout? } objects" }
+        }
+    },
+    worktree_batch_remove: {
+        required: ["worktrees"],
+        arrayOf: { required: ["path_or_branch"], optional: ["force"] },
+        parameterFixes: {
+            "branches": { correctName: "worktrees", description: "Array of { path_or_branch, force? } objects" },
+            "items": { correctName: "worktrees", description: "Array of { path_or_branch, force? } objects" },
+            "paths": { correctName: "worktrees", description: "Array of { path_or_branch, force? } objects" },
+            "delete_branches": { correctName: "(use force in each item)", description: "Use { worktrees: [{ path_or_branch: '...', force: true }] }" }
+        }
+    },
+    worktree_batch_pr: {
+        required: ["prs"],
+        arrayOf: { required: ["pr"], optional: [] },
+        parameterFixes: {
+            "pr_numbers": { correctName: "prs", description: "Array of { pr } objects" },
+            "numbers": { correctName: "prs", description: "Array of { pr } objects" }
+        }
+    }
+}
+
+function validateWorktreeArgs(toolName: string, args: Record<string, unknown>): string | null {
+    const schema = WORKTREE_SCHEMAS[toolName]
+    if (!schema) return null // Not a worktree tool we validate
+
+    const errors: string[] = []
+    const suggestions: string[] = []
+    const argKeys = Object.keys(args)
+
+    // Check for wrong parameter names that we can fix
+    for (const key of argKeys) {
+        const fix = schema.parameterFixes?.[key]
+        if (fix) {
+            suggestions.push(`  ❌ "${key}" → ✅ "${fix.correctName}" (${fix.description})`)
+        }
+    }
+
+    // Check for missing required parameters
+    for (const required of schema.required) {
+        if (!(required in args)) {
+            errors.push(`  Missing required: "${required}"`)
+        }
+    }
+
+    // Validate array items if schema defines arrayOf
+    if (schema.arrayOf && schema.required.length > 0) {
+        const arrayParam = schema.required[0]!
+        const arrayValue = args[arrayParam]
+
+        if (arrayValue && Array.isArray(arrayValue)) {
+            // Check if items are strings instead of objects (common mistake)
+            if (arrayValue.length > 0 && typeof arrayValue[0] === 'string') {
+                const itemSchema = schema.arrayOf
+                errors.push(`  "${arrayParam}" items must be objects, not strings`)
+                errors.push(`  Expected: [{ ${itemSchema.required.join(', ')} }]`)
+                errors.push(`  Got: ["${arrayValue[0]}", ...]`)
+            } else {
+                // Validate each item has required properties
+                for (let i = 0; i < Math.min(arrayValue.length, 3); i++) {
+                    const item = arrayValue[i] as Record<string, unknown>
+                    if (item && typeof item === 'object') {
+                        for (const req of schema.arrayOf.required) {
+                            if (!(req in item)) {
+                                errors.push(`  Item ${i}: missing "${req}"`)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (suggestions.length === 0 && errors.length === 0) return null
+
+    // Build helpful error message
+    let msg = `⚠️  PARAMETER MISMATCH for "${toolName}"\n\n`
+
+    if (suggestions.length > 0) {
+        msg += `Wrong parameter names:\n${suggestions.join('\n')}\n\n`
+    }
+
+    if (errors.length > 0) {
+        msg += `Validation errors:\n${errors.join('\n')}\n\n`
+    }
+
+    // Show correct usage
+    msg += `CORRECT USAGE:\n`
+    if (toolName === 'worktree_remove') {
+        msg += `mcp__cm__call_tool({ name: "worktree_remove", args: { path_or_branch: "branch-name", force: true } })`
+    } else if (toolName === 'worktree_create') {
+        msg += `mcp__cm__call_tool({ name: "worktree_create", args: { branch: "branch-name" } })`
+    } else if (toolName === 'worktree_batch_remove') {
+        msg += `mcp__cm__call_tool({ name: "worktree_batch_remove", args: { worktrees: [{ path_or_branch: "branch-1" }, { path_or_branch: "branch-2" }] } })`
+    } else if (toolName === 'worktree_batch_create') {
+        msg += `mcp__cm__call_tool({ name: "worktree_batch_create", args: { worktrees: [{ branch: "feat-1" }, { branch: "feat-2" }] } })`
+    } else if (toolName === 'worktree_pr') {
+        msg += `mcp__cm__call_tool({ name: "worktree_pr", args: { pr: 123 } })`
+    } else if (toolName === 'worktree_batch_pr') {
+        msg += `mcp__cm__call_tool({ name: "worktree_batch_pr", args: { prs: [{ pr: 123 }, { pr: 456 }] } })`
+    }
+
+    msg += `\n\nUse mcp__cm__get_tool_schema({ name: "${toolName}" }) to see full schema.`
+
+    return msg
+}
+
 // Check if beads_add is being called (resolves TodoWrite denial)
 if (input.tool_name === "mcp__cm__call_tool") {
     const toolInput = input.tool_input as { name?: string; args?: Record<string, unknown> }
@@ -168,6 +323,14 @@ if (input.tool_name === "mcp__cm__call_tool") {
     // Resolve TodoWrite denial when beads is used
     if (toolInput.name === "beads_add" || toolInput.name === "beads_batch_add") {
         await markDenialsResolved("beads_add")
+    }
+
+    // Validate worktree tool parameters BEFORE they fail cryptically
+    if (toolInput.name?.startsWith("worktree_") && toolInput.args) {
+        const validationError = validateWorktreeArgs(toolInput.name, toolInput.args)
+        if (validationError) {
+            deny(validationError)
+        }
     }
 
     // Validate tool name and suggest alternatives if invalid

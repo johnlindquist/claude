@@ -384,4 +384,4 @@ These are the primary tools for interacting with cm:
 
 ---
 
-*Generated: 2025-12-07*
+*Generated: 2025-12-08*

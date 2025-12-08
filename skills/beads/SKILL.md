@@ -243,7 +243,7 @@ bd sync
 1. **Always start with `beads_ready()`** - Know what's unblocked
 2. **Link discovered work** - Use `discovered-from` for audit trail
 3. **Include descriptions** - Future you will thank you
-4. **Sync before ending** - `beads_sync()` ensures persistence
+4. **Sync before ending** - `bd sync` ensures immediate flush/commit/push
 5. **Use parent-child for epics** - Keep hierarchies clean
 6. **Set status immediately** - Claim work with `in_progress`
 

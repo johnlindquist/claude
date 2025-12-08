@@ -2,7 +2,19 @@ import type { SessionStartHookInput, SyncHookJSONOutput } from "@anthropic-ai/cl
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { initSessionStats, saveSessionStats, getSessionStats } from "./src/stats"
 
+// Debug timing helper - enable with CLAUDE_HOOK_DEBUG=1
+const DEBUG = process.env.CLAUDE_HOOK_DEBUG === "1"
+const timings: { step: string; ms: number }[] = []
+const startTime = performance.now()
+
+function logTime(step: string) {
+    if (DEBUG) {
+        timings.push({ step, ms: Math.round(performance.now() - startTime) })
+    }
+}
+
 const input = await Bun.stdin.json() as SessionStartHookInput
+logTime("parse input")
 
 // Check for exhaustive mode from environment
 const exhaustiveMode = process.env.CLAUDE_EXHAUSTIVE === "true" ||
@@ -10,10 +22,13 @@ const exhaustiveMode = process.env.CLAUDE_EXHAUSTIVE === "true" ||
 
 // Initialize session stats with exhaustive mode
 const stats = await initSessionStats(input.session_id)
+logTime("init stats")
+
 if (exhaustiveMode) {
     stats.exhaustiveMode = true
     stats.exhaustiveDenialCount = 0
     await saveSessionStats(input.session_id, stats)
+    logTime("save exhaustive stats")
 }
 
 const envFile = process.env.CLAUDE_ENV_FILE
@@ -23,42 +38,56 @@ if (!envFile) {
     process.exit(0)
 }
 
-// Check if git is initialized
-const gitResult = await Bun.$`git rev-parse --is-inside-work-tree`.nothrow().quiet()
+// PHASE 1: Run git check and beads config check in parallel
+const [gitResult, beadsDirExists] = await Promise.all([
+    Bun.$`git rev-parse --is-inside-work-tree`.nothrow().quiet(),
+    Bun.file(".beads/config.yaml").exists()
+])
 const gitInitialized = gitResult.exitCode === 0
+logTime("git+beads check")
 
-// Get actual git status if initialized
+// PHASE 2: Run git status and beads init in parallel (if needed)
 let gitStatusOutput = ""
-if (gitInitialized) {
-    const statusResult = await Bun.$`git status -s`.nothrow().quiet()
-    gitStatusOutput = statusResult.stdout.toString().trim()
-}
-
-// Check if .beads directory exists (filesystem check)
-const beadsDirExists = await Bun.file(".beads/config.yaml").exists()
-
-// If .beads doesn't exist, auto-initialize it
 let beadsInitialized = beadsDirExists
 let beadsAutoInitialized = false
-if (!beadsDirExists) {
-    const initResult = await Bun.$`bd init`.nothrow().quiet()
-    if (initResult.exitCode === 0) {
-        beadsInitialized = true
-        beadsAutoInitialized = true
-    }
+
+const phase2Promises: Promise<void>[] = []
+
+if (gitInitialized) {
+    phase2Promises.push(
+        Bun.$`git status -s`.nothrow().quiet().then(result => {
+            gitStatusOutput = result.stdout.toString().trim()
+        })
+    )
 }
 
-// Get beads status and ready work if initialized
+if (!beadsDirExists) {
+    phase2Promises.push(
+        Bun.$`bd init`.nothrow().quiet().then(result => {
+            if (result.exitCode === 0) {
+                beadsInitialized = true
+                beadsAutoInitialized = true
+            }
+        })
+    )
+}
+
+if (phase2Promises.length > 0) {
+    await Promise.all(phase2Promises)
+    logTime("git status + beads init")
+}
+
+// PHASE 3: Get beads status and ready work in parallel
 let beadsStatusOutput = ""
 let beadsReadyOutput = ""
 if (beadsInitialized) {
-    // Get overall task status
-    const statusResult = await Bun.$`bd status`.nothrow().quiet()
+    const [statusResult, readyResult] = await Promise.all([
+        Bun.$`bd status`.nothrow().quiet(),
+        Bun.$`bd ready --limit 5`.nothrow().quiet()
+    ])
     beadsStatusOutput = statusResult.stdout.toString().trim()
-
-    // Get ready work items
-    const readyResult = await Bun.$`bd ready --limit 5`.nothrow().quiet()
     beadsReadyOutput = readyResult.stdout.toString().trim()
+    logTime("beads status+ready")
 }
 
 // Write env vars to CLAUDE_ENV_FILE (overwrite to prevent infinite growth)
@@ -133,6 +162,17 @@ if (beadsInitialized && beadsReadyOutput && !beadsReadyOutput.includes("No issue
 Ready work (no blockers):
 ${beadsReadyOutput}
 </beads-ready>`)
+}
+
+logTime("build output")
+
+// Write debug timings to stderr if enabled
+if (DEBUG) {
+    const totalMs = Math.round(performance.now() - startTime)
+    console.error(`[SessionStart timing] total=${totalMs}ms`)
+    for (const t of timings) {
+        console.error(`  ${t.step}: ${t.ms}ms`)
+    }
 }
 
 const output: SyncHookJSONOutput = {

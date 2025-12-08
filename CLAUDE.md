@@ -1,5 +1,6 @@
 ## Identity
 @~/.claude/identity.md
+@~/.claude/simulator-paradigm.md
 
 ## Core
 @~/.claude/facts.md
