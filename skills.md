@@ -33,5 +33,6 @@ Use `Skill("name")` ONLY for these methodology files:
 | `diagram` | DDD methodology |
 | `frontend-design` | Design principles |
 | `github` | gh CLI reference files |
+| `tool-creator` | Guide for creating cm tools |
 
 Everything else uses cm tools from `<tools>` block.

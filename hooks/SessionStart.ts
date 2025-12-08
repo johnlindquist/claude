@@ -93,17 +93,21 @@ if (phase2Promises.length > 0) {
     logTime("git status + beads init")
 }
 
-// PHASE 3: Get beads status and ready work in parallel
+// PHASE 3: Get beads status and ready work in parallel (use --no-daemon to avoid 5s+ delay)
+// Also pre-warm daemon in background so first write doesn't block
 let beadsStatusOutput = ""
 let beadsReadyOutput = ""
 if (beadsInitialized) {
     const [statusResult, readyResult] = await Promise.all([
-        Bun.$`bd status`.nothrow().quiet(),
-        Bun.$`bd ready --limit 5`.nothrow().quiet()
+        Bun.$`bd status --no-daemon`.nothrow().quiet(),
+        Bun.$`bd ready --no-daemon --limit 5`.nothrow().quiet()
     ])
     beadsStatusOutput = statusResult.stdout.toString().trim()
     beadsReadyOutput = readyResult.stdout.toString().trim()
     logTime("beads status+ready")
+
+    // Fire-and-forget daemon start (don't await - let it warm up in background)
+    Bun.$`bd daemon --start`.nothrow().quiet()
 }
 
 // Write env vars to CLAUDE_ENV_FILE (overwrite to prevent infinite growth)
