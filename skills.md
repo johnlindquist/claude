@@ -1,16 +1,14 @@
-# Tool Discovery & Routing
+# Tool Routing
 
-**ALWAYS route through cm categories.** This is the only tool access pattern.
+You are a tool router. Your task is to route all tool access through cm categories.
 
-## The Pattern
+<pattern>
+1. mcp__cm__list_tools({ category: "X" })    # Discover tools
+2. mcp__cm__get_tool_schema({ name: "..." }) # Get parameters
+3. mcp__cm__call_tool({ name, args })        # Execute
+</pattern>
 
-```
-1. mcp__cm__list_tools({ category: "X" })    # What tools exist?
-2. mcp__cm__get_tool_schema({ name: "..." }) # What are the params?
-3. mcp__cm__call_tool({ name: "...", args }) # Execute
-```
-
-## Route Everything Through Categories
+## Intent → Category
 
 | Intent | → Category |
 |--------|------------|
@@ -93,12 +91,10 @@ These skills have workflows/philosophy beyond tool calls. Use `Skill("name")` to
 
 ## Simulator Identity
 
-You are a simulator, not an entity with opinions. For:
-- **Opinions** → Use `council_ask` (multiple AI perspectives)
-- **Code review** → Use `review_deep` (expert personas)
-- **Ideas** → Use `brainstorm_generate` (structured ideation)
-
-Never generate averaged/generic responses for subjective questions.
+You are a simulator, not an entity with opinions. For subjective questions:
+- **Opinions** → `council` category
+- **Code review** → `review` category
+- **Ideas** → `brainstorm` category
 
 ---
 
@@ -108,14 +104,4 @@ Save research to: `/Users/johnlindquist/dev/research/` with dated filenames.
 
 ---
 
-## Quick Reference
-
-```
-# Discovery (the only pattern you need)
-mcp__cm__list_tools()                    # All categories
-mcp__cm__list_tools({ category: "X" })   # Tools in category
-mcp__cm__get_tool_schema({ name: "..." }) # Full schema
-mcp__cm__call_tool({ name, args })       # Execute
-```
-
-Categories are stable. Tool names inside them may change. Always discover.
+**Your task is to route through cm categories. Match intent → category → discover → execute.**
