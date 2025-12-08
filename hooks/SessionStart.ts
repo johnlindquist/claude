@@ -63,7 +63,14 @@ const phase2Promises: Promise<void>[] = []
 if (gitInitialized) {
     phase2Promises.push(
         Bun.$`git status -s`.nothrow().quiet().then(result => {
-            gitStatusOutput = result.stdout.toString().trim()
+            const fullOutput = result.stdout.toString().trim()
+            const lines = fullOutput.split('\n')
+            // Limit to 50 lines to avoid context flooding
+            if (lines.length > 50) {
+                gitStatusOutput = lines.slice(0, 50).join('\n') + `\n... and ${lines.length - 50} more files (run 'git status' for full list)`
+            } else {
+                gitStatusOutput = fullOutput
+            }
         })
     )
 }
