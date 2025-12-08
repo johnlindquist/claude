@@ -84,16 +84,22 @@ export async function my_function(args: {
    - Call `log.call()` at start
    - Call `log.success()` or `log.error()` before returning
 
-### Step 3: Create the Skill
+### Step 3: Create the Skill (Only if Needed)
 
-**BEFORE writing**, read these skill examples:
+**Most tools don't need a skill file.** The `skills.md` trigger table routes to tool categories via meta-tools.
+
+**Create a skill ONLY when:**
+- The tool needs unique methodology/philosophy (like testing patterns)
+- The tool has lazy-load reference files (like review personas)
+- The workflow is complex enough to warrant documentation
+
+**If you do create one**, read these examples:
 
 | File | Learn About |
 |------|-------------|
-| `~/.claude/skills/gemini-research/SKILL.md` | Tool documentation format |
-| `~/.claude/skills/gemini-think/SKILL.md` | When-to-use patterns |
-| `~/.claude/skills/memory/SKILL.md` | Trigger patterns |
-| `~/.claude/skills-rules.md` | Quick reference format |
+| `~/.claude/skills/review/SKILL.md` | Persona-based lazy loading |
+| `~/.claude/skills/ts-testing/SKILL.md` | Methodology without tools |
+| `~/.claude/skills/github/SKILL.md` | Reference file patterns |
 
 **Create:** `~/.claude/skills/<skill_name>/SKILL.md`
 
@@ -181,26 +187,28 @@ Add an entry following this format:
 ```
 ~/.claude/skills/
 ├── your-skill/
-│   └── SKILL.md         # Main skill documentation
-├── gemini-research/     # Example: web search skill
-├── gemini-think/        # Example: analysis skill
-└── memory/              # Example: state management skill
+│   └── SKILL.md         # Main skill documentation (only if needed)
+├── review/              # Example: persona-based lazy loading
+├── ts-testing/          # Example: methodology without tools
+└── github/              # Example: reference file patterns
 ```
+
+**Remember:** Most tools don't need skill files. Use `~/.claude/skills.md` trigger table instead.
 
 ## Checklist
 
-Before considering the tool/skill complete:
+Before considering the tool complete:
 
 - [ ] Tool file created in `.cm/tools/`
 - [ ] Uses `createLogger()` from shared
 - [ ] All functions export async with typed args/returns
 - [ ] Error handling with `extractErrorMessage()`
 - [ ] `log.call()`, `log.success()`, `log.error()` in each function
+- [ ] Tested the tool works via `mcp__cm__call_tool`
+
+**Optional (only for complex workflows):**
 - [ ] SKILL.md created with proper frontmatter
-- [ ] Tool documentation with Args format
-- [ ] Permission added to `settings.json`
-- [ ] Entry added to `skills-rules.md`
-- [ ] Tested the tool works via skill invocation
+- [ ] Permission added to `settings.json` for `Skill(name)`
 
 ---
 
