@@ -1,6 +1,5 @@
 ## Identity
 @~/.claude/identity.md
-@~/.claude/simulator-paradigm.md
 
 ## Core
 @~/.claude/facts.md
@@ -15,4 +14,4 @@
 @~/.claude/scripting-preferences.md
 @~/.claude/git-preferences.md
 @~/.claude/logging-preferences.md
-@~/.claude/root-cause-protocol.mdx
+@~/.claude/root-cause-protocol.md
