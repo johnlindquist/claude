@@ -89,6 +89,45 @@ if (input.tool_name === "Write") {
 }
 
 // ============================================================
+// SKILL REDIRECTS (deleted skills → cm tools)
+// ============================================================
+
+// Skills that were converted to cm tools
+const SKILL_TO_CM_TOOL: Record<string, string> = {
+  "brainstorm": "brainstorm",
+  "council": "council",
+  "memory": "memory",
+  "beads": "beads",
+  "stuck": "stuck",
+  "investigate": "investigate",
+  "deepwiki": "deepwiki",
+  "gemini-research": "gemini",
+  "gemini-think": "think",
+  "gemini-image": "gemini-image",
+  "chrome-devtools": "chrome",
+  "worktree": "worktree",
+  "tmux": "tmux",
+  "mcp-spy": "mcp-spy",
+  "article": "article",
+  "code-spider": "spider",
+  "lessons-learned": "lessons",
+  "promptfoo": "promptfoo",
+}
+
+if (input.tool_name === "Skill") {
+  const skillName = (input.tool_input as { skill?: string })?.skill || ""
+  const cmCategory = SKILL_TO_CM_TOOL[skillName]
+
+  if (cmCategory) {
+    exitDeny(`Skill "${skillName}" is now a cm tool category.
+
+Use: mcp__cm__call_tool({ name: "${cmCategory}_...", args: {...} })
+
+To see available tools: mcp__cm__list_tools({ category: "${cmCategory}" })`)
+  }
+}
+
+// ============================================================
 // BLOCKED TOOLS
 // ============================================================
 
