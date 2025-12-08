@@ -15,12 +15,8 @@ const beadsInitialized = process.env.BEADS_INITIALIZED === "true"
 
 const messages: string[] = []
 
-// If git is initialized, check beads status for ready work
-if (gitInitialized && beadsInitialized) {
-    const result = await Bun.$`bd ready`.nothrow().quiet()
-    const stdout = result.stdout.toString().trim()
-    messages.push(`<beads><status>${stdout}</status>. Run the Skill("beads") to track your work.</beads>`)
-}
+// NOTE: Removed bd ready injection here - SessionStart already provides this once.
+// Injecting on every prompt was flooding context.
 
 // If git or beads not initialized, prompt user
 if (!gitInitialized || !beadsInitialized) {
