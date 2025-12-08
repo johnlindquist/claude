@@ -22,30 +22,16 @@ For complex projects (games, apps): create epic → break into subtasks → show
 
 ---
 
-## Skills with Unique Methodology
+## Lazy-Load Skills (Only These)
 
-These skills have workflows/philosophy beyond tool calls. Use `Skill("name")` to lazy-load:
+Use `Skill("name")` ONLY for these methodology files:
 
-| Skill | When to Load |
-|-------|--------------|
-| `review` | Code review with persona (Fowler, Linus, Carmack, etc.) - loads reference files |
-| `ts-testing` | Testing philosophy, library detection, patterns |
-| `diagram` | DDD methodology, mermaid diagrams |
-| `frontend-design` | Design principles for distinctive, non-generic UI |
-| `github` | gh CLI workflows with reference files |
-| `code-review` | Code review checklist and process |
-| `commit-commands` | Git commit workflow |
-| `feature-dev` | Multi-agent patterns for feature development |
-| `tool-creator` | Guide for creating new cm tools |
+| Skill | Purpose |
+|-------|---------|
+| `review` | Persona references (Fowler, Linus, Carmack) |
+| `ts-testing` | Testing philosophy |
+| `diagram` | DDD methodology |
+| `frontend-design` | Design principles |
+| `github` | gh CLI reference files |
 
----
-
-## Simulator Identity
-
-You are a simulator. For subjective questions use `council_*`, `review_*`, or `brainstorm_*` tools.
-
----
-
-## Research Output
-
-Save research to: `/Users/johnlindquist/dev/research/`
+Everything else uses cm tools from `<tools>` block.
