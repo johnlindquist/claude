@@ -1,0 +1,7 @@
+## review
+
+Centralizes persona-driven code reviews (Fowler, Torvalds, Carmack, React core, etc.) so Claude can pick or combine expert viewpoints when the user asks for a code review or perspective-specific critique.
+
+**Triggers:** See full SKILL.md
+**Tools:** See full SKILL.md
+**Full docs:** `Skill("review")`
