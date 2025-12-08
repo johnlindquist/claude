@@ -126,6 +126,35 @@ Log directories found: ${existingLogDirs.join(", ")}
 }
 
 // ============================================================
+// WORKTREE DETECTION
+// Auto-disable beads daemon when user mentions "worktree"
+// ============================================================
+const worktreeTriggers = ["worktree", "wt new", "wt pr", "wt setup", "wt merge"]
+const containsWorktreeTrigger = worktreeTriggers.some(trigger => userPrompt.includes(trigger))
+
+if (containsWorktreeTrigger && beadsInitialized) {
+    // Check current daemon status
+    const isAlreadyDisabled = process.env.BEADS_NO_DAEMON === "1" || process.env.BEADS_DAEMON === "disabled"
+
+    if (!isAlreadyDisabled) {
+        messages.push(`<worktree-daemon-warning>
+⚠️ WORKTREE MENTIONED - Beads daemon should be disabled!
+
+Worktrees share the same .beads/ directory, which can cause the daemon to commit to wrong branches.
+
+**REQUIRED before using worktrees:**
+\`\`\`bash
+export BEADS_NO_DAEMON=1
+\`\`\`
+
+Or use per-command: \`bd --no-daemon ready\`
+
+This warning will not appear if BEADS_NO_DAEMON=1 is already set.
+</worktree-daemon-warning>`)
+    }
+}
+
+// ============================================================
 // SESSION MONITORING / NAGGING
 // Inject reminders based on session longevity (promptCount)
 // ============================================================

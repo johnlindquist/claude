@@ -38,13 +38,20 @@ if (!envFile) {
     process.exit(0)
 }
 
-// PHASE 1: Run git check and beads config check in parallel
-const [gitResult, beadsDirExists] = await Promise.all([
+// PHASE 1: Run git check, beads config check, and worktree check in parallel
+const [gitResult, beadsDirExists, worktreeResult] = await Promise.all([
     Bun.$`git rev-parse --is-inside-work-tree`.nothrow().quiet(),
-    Bun.file(".beads/config.yaml").exists()
+    Bun.file(".beads/config.yaml").exists(),
+    Bun.$`git worktree list`.nothrow().quiet()
 ])
 const gitInitialized = gitResult.exitCode === 0
-logTime("git+beads check")
+
+// Detect multiple worktrees (more than 1 line = worktree setup)
+const worktreeLines = worktreeResult.stdout.toString().trim().split('\n').filter(Boolean)
+const isWorktreeSetup = gitInitialized && worktreeLines.length > 1
+const beadsDaemonMode = isWorktreeSetup ? "disabled" : "enabled"
+
+logTime("git+beads+worktree check")
 
 // PHASE 2: Run git status and beads init in parallel (if needed)
 let gitStatusOutput = ""
@@ -94,14 +101,24 @@ if (beadsInitialized) {
 const envVars = [
     `export GIT_INITIALIZED=${gitInitialized}`,
     `export BEADS_INITIALIZED=${beadsInitialized}`,
+    `export BEADS_DAEMON=${beadsDaemonMode}`,
+    `export IS_WORKTREE_SETUP=${isWorktreeSetup}`,
 ]
+
+// If worktree setup detected, also set BEADS_NO_DAEMON to disable daemon
+if (isWorktreeSetup) {
+    envVars.push(`export BEADS_NO_DAEMON=1`)
+}
 
 // Read existing file content, filter out our exports, then append new ones
 try {
     const existingContent = await readFile(envFile, 'utf-8')
     const lines = existingContent.split('\n').filter(line =>
         !line.startsWith('export GIT_INITIALIZED=') &&
-        !line.startsWith('export BEADS_INITIALIZED=')
+        !line.startsWith('export BEADS_INITIALIZED=') &&
+        !line.startsWith('export BEADS_DAEMON=') &&
+        !line.startsWith('export IS_WORKTREE_SETUP=') &&
+        !line.startsWith('export BEADS_NO_DAEMON=')
     )
     await writeFile(envFile, [...lines.filter(Boolean), ...envVars].join('\n') + '\n')
 } catch {
@@ -118,8 +135,17 @@ if (gitInitialized) statusParts.push("git: ✓")
 else statusParts.push("git: ✗")
 if (beadsInitialized) statusParts.push("beads: ✓")
 else statusParts.push("beads: ✗")
+if (isWorktreeSetup) statusParts.push("worktree: ✓ (daemon disabled)")
 if (exhaustiveMode) statusParts.push("exhaustive: ✓")
 contextParts.push(`<session-env>${statusParts.join(", ")}</session-env>`)
+
+// Worktree warning
+if (isWorktreeSetup) {
+    contextParts.push(`<worktree-detected>
+⚠️ WORKTREE SETUP DETECTED - Beads daemon auto-disabled (BEADS_NO_DAEMON=1)
+Multiple worktrees share .beads/ directory. All bd commands will use --no-daemon mode.
+</worktree-detected>`)
+}
 
 // Exhaustive mode notification
 if (exhaustiveMode) {
