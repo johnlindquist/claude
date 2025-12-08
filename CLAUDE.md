@@ -1,17 +1,9 @@
-## Identity
-@~/.claude/identity.md
-
 ## Core
-@~/.claude/facts.md
 @~/.claude/root.md
-
-## Skills
-@~/.claude/skills-rules.md
+@~/.claude/skills.md
 
 ## Requirements
-@~/.claude/preferences.md
 @~/.claude/cli-preferences.md
 @~/.claude/scripting-preferences.md
 @~/.claude/git-preferences.md
 @~/.claude/logging-preferences.md
-@~/.claude/root-cause-protocol.md
