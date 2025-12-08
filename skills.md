@@ -1,8 +1,8 @@
 # Tool Discovery & Routing
 
-You have access to 200+ tools via cm. **DO NOT memorize tool names.** Discover dynamically.
+**ALWAYS route through cm categories.** This is the only tool access pattern.
 
-## The Pattern (REQUIRED)
+## The Pattern
 
 ```
 1. mcp__cm__list_tools({ category: "X" })    # What tools exist?
@@ -10,50 +10,39 @@ You have access to 200+ tools via cm. **DO NOT memorize tool names.** Discover d
 3. mcp__cm__call_tool({ name: "...", args }) # Execute
 ```
 
-**Schema is truth.** Tool names and APIs change. Always discover first.
+## Route Everything Through Categories
 
-## Trigger → Category
-
-Match user intent to category, then discover tools in that category:
-
-| User Says | → Category |
-|-----------|------------|
-| search, research, latest, current info, news | `gemini` |
-| analyze image, screenshot, what's in this | `gemini-image` |
-| think through, reason, evaluate options | `think` |
-| remember, recall, I prefer, save this | `memory` |
-| task, track, backlog, what's ready | `beads` |
-| stuck, tried everything, blocked | `stuck` |
-| investigate, root cause, why is this | `investigate` |
-| review code, what's wrong | `review` |
-| multiple perspectives, council, consensus | `council` |
-| brainstorm, ideas, options | `brainstorm` |
+| Intent | → Category |
+|--------|------------|
+| web search, current info, news | `gemini` |
+| fetch URL, lookup | `gemini` |
+| task tracking, todos, backlog | `beads` |
+| git worktrees, parallel branches | `worktree` |
+| analyze image, screenshot analysis | `gemini-image` |
+| think through, reason, evaluate | `think` |
+| remember, recall, preferences | `memory` |
+| stuck, blocked, tried everything | `stuck` |
+| investigate, root cause | `investigate` |
+| review code | `review` |
+| multiple perspectives, consensus | `council` |
+| brainstorm, ideas | `brainstorm` |
 | library docs, how does X work | `deepwiki` |
-| worktree, parallel branch, PR checkout | `worktree` |
 | GitHub issues, PRs | `github` |
 | CI status, workflow runs | `workflow` |
-| browser, navigate, page screenshot | `chrome` |
+| browser automation, navigate | `chrome` |
 | tests, coverage, TDD | `testgen` |
-| terminal sessions, parallel processes | `tmux` |
-| dependencies, outdated, audit | `deps` |
-| performance, benchmark, lighthouse | `perf` |
-| database, SQL, schema | `db` |
-| refactor, modernize, rename | `refactor` |
-| changelog, release notes | `changelog` |
+| terminal sessions | `tmux` |
+| dependencies, audit | `deps` |
+| performance, benchmark | `perf` |
+| database, SQL | `db` |
+| refactor, rename | `refactor` |
+| changelog, releases | `changelog` |
 | sentry, production errors | `sentry` |
 | figma, design tokens | `figma` |
-| linear tickets, sprint | `linear` |
+| linear tickets | `linear` |
 | wezterm config | `wezterm` |
 | debug, fix error | `debug` |
 | pack repo, context | `repo` |
-
-## Banned Native Tools
-
-| BANNED | → Category |
-|--------|------------|
-| `WebSearch` | `gemini` |
-| `WebFetch` | `gemini` |
-| `TodoWrite` | `beads` |
 
 ---
 
