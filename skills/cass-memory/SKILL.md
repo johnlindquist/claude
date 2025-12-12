@@ -59,12 +59,12 @@ cm playbook add "Always use optional chaining for nested object access" --json
 ### Feedback on Rules
 ```bash
 # Mark rule as helpful
-cm mark b-8f3a2c --type helpful --json
-cm mark b-8f3a2c --type helpful --reason "Prevented null error" --json
+cm mark b-8f3a2c --helpful --json
+cm mark b-8f3a2c --helpful --reason "Prevented null error" --json
 
 # Mark rule as harmful
-cm mark b-8f3a2c --type harmful --json
-cm mark b-8f3a2c --type harmful --reason "Caused false positive" --json
+cm mark b-8f3a2c --harmful --json
+cm mark b-8f3a2c --harmful --reason "Caused false positive" --json
 ```
 
 ### Record Session Outcomes
@@ -74,10 +74,10 @@ cm outcome --status success --json
 cm outcome --status success --rules "b-8f3a2c,b-4d2e1f" --json
 
 # Record failure
-cm outcome --status failure --notes "Build failed due to type error" --json
+cm outcome --status failure --text "Build failed due to type error" --json
 
 # Mixed results
-cm outcome --status mixed --notes "Partial completion" --json
+cm outcome --status mixed --text "Partial completion" --json
 ```
 
 ### Statistics
@@ -145,12 +145,12 @@ cm context "Implement user authentication with JWT" --json
 ### During Work
 When a rule helps:
 ```bash
-cm mark b-8f3a2c --type helpful --json
+cm mark b-8f3a2c --helpful --json
 ```
 
 When a rule leads astray:
 ```bash
-cm mark b-8f3a2c --type harmful --reason "Not applicable to this framework" --json
+cm mark b-8f3a2c --harmful --reason "Not applicable to this framework" --json
 ```
 
 ### Session End
@@ -209,5 +209,5 @@ CONTEXT=$(cm context "Your task description" --json)
 ### Post-Session Recording
 At end of coding session:
 ```bash
-cm outcome --status success --notes "Completed feature X" --json
+cm outcome --status success --text "Completed feature X" --json
 ```

@@ -16,7 +16,57 @@ export FIGMA_ACCESS_TOKEN=figd_xxxxx
 
 Get token from: Figma > Settings > Account > Personal Access Tokens
 
-## API Reference
+Optional: Install figma-export CLI for component/style exports:
+```bash
+bun add -g @figma-export/cli
+```
+
+## CLI Reference (figma-export)
+
+For exporting components and styles, use the CLI:
+
+### Export Components
+
+```bash
+# Export components to SVG
+figma-export components FILE_KEY -o ./output
+
+# With config file
+figma-export use-config .figmaexportrc.js
+```
+
+### Export Styles
+
+```bash
+# Export styles as CSS
+figma-export styles FILE_KEY -o ./styles
+```
+
+### Config File Example
+
+Create `.figmaexportrc.js`:
+```javascript
+module.exports = {
+  commands: [
+    ['components', {
+      fileId: 'YOUR_FILE_KEY',
+      onlyFromPages: ['Icons'],
+      outputters: [
+        require('@figma-export/output-components-as-svg')({
+          output: './icons'
+        })
+      ]
+    }]
+  ]
+};
+```
+
+Then run:
+```bash
+figma-export use-config
+```
+
+## API Reference (curl)
 
 ### Get File
 

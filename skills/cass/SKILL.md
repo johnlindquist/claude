@@ -73,20 +73,20 @@ cass index --watch
 
 ### View Session Details
 ```bash
-# View specific line from search results
-cass view --path /path/to/session.jsonl --line 42 --json
+# View specific line from search results (path is positional)
+cass view /path/to/session.jsonl -n 42 --json
 
-# Alternative parameter names
-cass view --source-path /path/to/session.jsonl --line-number 42 --json
+# With more context lines
+cass view /path/to/session.jsonl -n 42 -C 10 --json
 ```
 
 ### Expand Context
 ```bash
-# Show surrounding messages around a line
-cass expand /path/to/session.jsonl -n 42 -C 3 --json
+# Show surrounding messages around a line (path is positional, -n is required)
+cass expand /path/to/session.jsonl --line 42 -C 3 --json
 
 # More context
-cass expand /path/to/session.jsonl -n 42 -C 10 --json
+cass expand /path/to/session.jsonl --line 42 -C 10 --json
 ```
 
 ### Activity Timeline
@@ -94,8 +94,8 @@ cass expand /path/to/session.jsonl -n 42 -C 10 --json
 # Activity across agents
 cass timeline --json
 
-# Last N days
-cass timeline --days 7 --json
+# Last N days (use relative format)
+cass timeline --since 7d --json
 
 # Today only
 cass timeline --today --json
@@ -110,17 +110,17 @@ cass timeline --group-by day --json
 
 ### Export Conversations
 ```bash
-# Export to markdown
-cass export --path /path/to/session.jsonl --format markdown
+# Export to markdown (path is positional)
+cass export /path/to/session.jsonl --format markdown
 
 # Export to HTML
-cass export --path /path/to/session.jsonl --format html --output conversation.html
+cass export /path/to/session.jsonl --format html -o conversation.html
 
 # Export to JSON
-cass export --path /path/to/session.jsonl --format json
+cass export /path/to/session.jsonl --format json
 
 # Include tool calls
-cass export --path /path/to/session.jsonl --include-tools
+cass export /path/to/session.jsonl --include-tools
 ```
 
 ### Statistics
@@ -137,11 +137,11 @@ cass capabilities --json
 
 ### Find Related Sessions
 ```bash
-# Find sessions related by workspace, day, or agent
-cass context --path /path/to/session.jsonl --json
+# Find sessions related by workspace, day, or agent (path is positional)
+cass context /path/to/session.jsonl --json
 
 # Limit per relation type
-cass context --path /path/to/session.jsonl --limit 3 --json
+cass context /path/to/session.jsonl --limit 3 --json
 ```
 
 ## Supported Agents
@@ -169,7 +169,7 @@ cass search "react state management" --json
 cass timeline --today --json
 
 # Last week's activity
-cass timeline --days 7 --json
+cass timeline --since 7d --json
 ```
 
 ### Deep Dive into a Session
@@ -178,13 +178,13 @@ cass timeline --days 7 --json
 cass search "bug fix login" --json
 
 # 2. Get line number from results, view details
-cass view --path /path/from/results.jsonl --line 123 --json
+cass view /path/from/results.jsonl -n 123 --json
 
 # 3. Expand context around interesting parts
-cass expand /path/from/results.jsonl -n 123 -C 5 --json
+cass expand /path/from/results.jsonl --line 123 -C 5 --json
 
 # 4. Export full conversation for reference
-cass export --path /path/from/results.jsonl --format markdown --output reference.md
+cass export /path/from/results.jsonl --format markdown -o reference.md
 ```
 
 ### Cross-Agent Learning

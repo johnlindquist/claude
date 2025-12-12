@@ -228,12 +228,11 @@ Generate 5 questions that test understanding of key concepts."
 
 ```bash
 # Save to basic-memory
-basic-memory tool write \
+basic-memory tool write-note \
   --title "Lesson: TypeScript Generics" \
-  --content "$(cat lesson.md)" \
-  --tags "lesson,typescript" \
   --folder "lessons" \
-  --project default
+  --content "$(cat lesson.md)" \
+  --tags "lesson,typescript"
 ```
 
 ## Best Practices

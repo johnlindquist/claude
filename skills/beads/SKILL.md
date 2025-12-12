@@ -28,8 +28,11 @@ bd init
 # Get issues with no blockers
 bd ready --json
 
-# Filter by parent epic
-bd ready --parent epic-123 --json
+# Filter by assignee
+bd ready --assignee username --json
+
+# Filter by label
+bd ready --label "urgent" --json
 
 # Limit results
 bd ready --limit 5 --json
@@ -99,8 +102,11 @@ bd list --type bug --json
 # Filter by assignee
 bd list --assignee "username" --json
 
-# By parent
-bd list --parent epic-123 --json
+# Filter by label
+bd list --label "backend" --json
+
+# Filter by priority
+bd list --priority 1 --json
 ```
 
 ### Show Issue Details

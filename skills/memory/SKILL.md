@@ -19,49 +19,89 @@ pip install basic-memory
 ### Write a Note
 ```bash
 # Basic note
-basic-memory tool write --title "Note Title" --content "Note content in markdown" --project default
+basic-memory tool write-note --title "Note Title" --content "Note content in markdown"
 
 # With tags
-basic-memory tool write --title "React Patterns" --content "# Content here" --tags "react,patterns,frontend" --project default
+basic-memory tool write-note --title "React Patterns" --content "# Content here" --tags "react,patterns,frontend"
 
 # To specific folder
-basic-memory tool write --title "Meeting Notes" --content "# Notes" --folder "meetings" --project default
+basic-memory tool write-note --title "Meeting Notes" --content "# Notes" --folder "meetings"
+
+# With specific project
+basic-memory tool write-note --title "Project Notes" --content "# Notes" --project myproject
 ```
 
 ### Read a Note
 ```bash
-# By permalink
-basic-memory read --permalink "note-title" --project default
+# By identifier/permalink
+basic-memory tool read-note "note-title"
+
+# From specific project
+basic-memory tool read-note "note-title" --project myproject
 ```
 
 ### Search Memories
 ```bash
-# Semantic search
-basic-memory tool search --query "your search query" --project default
+# Semantic search (query is positional)
+basic-memory tool search-notes "your search query"
 
 # Limit results
-basic-memory tool search --query "react hooks" --page-size 10 --project default
-```
+basic-memory tool search-notes "react hooks" --page-size 10
 
-### List Recent Activity
-```bash
-basic-memory tool recent-activity --depth 3 --timeframe 30d
+# Search by permalink
+basic-memory tool search-notes "pattern" --permalink
+
+# Search by title
+basic-memory tool search-notes "meeting" --title
+
+# Filter by date
+basic-memory tool search-notes "feature" --after_date "7d"
+
+# With specific project
+basic-memory tool search-notes "authentication" --project myproject
 ```
 
 ### Build Context for a Topic
 ```bash
-# Get related notes for a topic
-basic-memory tool context --topic "authentication" --project default
+# Get related notes for a URL/topic (URL is positional)
+basic-memory tool build-context "memory://topic/authentication"
+
+# With depth and timeframe
+basic-memory tool build-context "memory://note/my-note" --depth 2 --timeframe 30d
+
+# With specific project
+basic-memory tool build-context "memory://topic/api" --project myproject
+```
+
+### List Recent Activity
+```bash
+# Default (depth 1, 7 days)
+basic-memory tool recent-activity
+
+# With depth
+basic-memory tool recent-activity --depth 3
+
+# With timeframe
+basic-memory tool recent-activity --timeframe 30d
+
+# Combined
+basic-memory tool recent-activity --depth 3 --timeframe 14d
+```
+
+### Continue Conversation
+```bash
+# Get prompt to continue previous work
+basic-memory tool continue-conversation "previous topic or context"
 ```
 
 ### Sync Database
 ```bash
-basic-memory sync --project default
+basic-memory sync
 ```
 
 ### Check Status
 ```bash
-basic-memory status --project default
+basic-memory status
 ```
 
 ## Note Format
@@ -89,32 +129,30 @@ More content...
 ### Save Learning
 When you discover something useful:
 ```bash
-basic-memory tool write \
+basic-memory tool write-note \
   --title "TypeScript Utility Types" \
   --content "# Utility Types\n\n- Partial<T> - Makes all properties optional\n- Required<T> - Makes all properties required\n- Pick<T, K> - Picks specific properties" \
-  --tags "typescript,types,reference" \
-  --project default
+  --tags "typescript,types,reference"
 ```
 
 ### Save Decision
 When making an architectural decision:
 ```bash
-basic-memory tool write \
+basic-memory tool write-note \
   --title "Auth Strategy Decision" \
   --content "# Decision: Use JWT for API auth\n\n## Context\n...\n\n## Decision\n...\n\n## Consequences\n..." \
   --tags "architecture,auth,decision" \
-  --folder "decisions" \
-  --project default
+  --folder "decisions"
 ```
 
 ### Retrieve Context
 Before starting related work:
 ```bash
 # Search for relevant notes
-basic-memory tool search --query "authentication jwt tokens" --project default
+basic-memory tool search-notes "authentication jwt tokens"
 
 # Or build comprehensive context
-basic-memory tool context --topic "api authentication" --project default
+basic-memory tool build-context "memory://topic/api-authentication"
 ```
 
 ### Review Recent Work
@@ -154,17 +192,17 @@ basic-memory tool recent-activity --depth 5 --timeframe 7d
 ### Session Start
 ```bash
 # Get context for today's work
-basic-memory tool context --topic "feature you're building" --project default
+basic-memory tool build-context "memory://topic/feature-youre-building"
 ```
 
 ### During Work
 ```bash
 # Save discoveries
-basic-memory tool write --title "Discovery Title" --content "What I learned" --project default
+basic-memory tool write-note --title "Discovery Title" --content "What I learned"
 ```
 
 ### Session End
 ```bash
 # Sync to ensure persistence
-basic-memory sync --project default
+basic-memory sync
 ```

@@ -33,7 +33,10 @@ ubs src/
 ubs .
 
 # Scan staged files (pre-commit)
-ubs $(git diff --name-only --cached)
+ubs --staged
+
+# Scan modified files (working tree vs HEAD)
+ubs --diff
 ```
 
 ### Output Formats
@@ -72,10 +75,10 @@ ubs src/ --only=typescript,rust
 ubs src/ --only=go,java
 ```
 
-### Category Skipping
+### Category Filtering
 ```bash
-# Skip specific check categories by number
-ubs src/ --skip=11,14
+# Focus on specific category packs
+ubs src/ --category=resource-lifecycle
 ```
 
 ### Verbose Mode
@@ -90,10 +93,10 @@ ubs src/ --verbose
 ubs src/ --format=json > baseline.json
 
 # Compare against baseline (detect regressions)
-ubs src/ --baseline=baseline.json
+ubs src/ --comparison=baseline.json
 
 # Generate reports
-ubs src/ --baseline=baseline.json --output-json=report.json --output-html=report.html
+ubs src/ --comparison=baseline.json --report-json=report.json --html-report=report.html
 ```
 
 ### Doctor/Health Check
@@ -148,7 +151,7 @@ Parse format:
 ```bash
 # In .git/hooks/pre-commit
 #!/bin/bash
-ubs $(git diff --name-only --cached) --fail-on-warning || exit 1
+ubs --staged --fail-on-warning || exit 1
 ```
 
 ### CI Pipeline
@@ -163,7 +166,7 @@ ubs . --ci --fail-on-warning
 ubs src/component.tsx
 
 # Scan modified files
-ubs $(git diff --name-only)
+ubs --diff
 ```
 
 ### Fixing Findings
@@ -193,7 +196,7 @@ ubs $(git diff --name-only)
 
 ## Best Practices
 
-1. **Run before every commit** - `ubs $(git diff --name-only --cached)`
+1. **Run before every commit** - `ubs --staged`
 2. **Exit 0 = safe to commit** - Exit >0 = fix and re-run
 3. **Trust the suggestions** - They point to real issues
 4. **Fix root cause** - Don't just silence the warning
