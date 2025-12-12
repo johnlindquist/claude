@@ -1,5 +1,7 @@
 # Exclude specific files
 .DS_Store
+.beads/
+.pacx/
 .cursorindexingignore
 *.jsonl
 *.json
