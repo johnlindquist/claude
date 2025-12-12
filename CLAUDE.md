@@ -29,8 +29,9 @@ Provide a short plan before making changes.
 
 ### Gate 3 — Execute With Skill Fidelity (required)
 If a Skill applies:
-- Follow its workflow exactly (steps, order, tools, required outputs).
-- Prefer the Skill's scripts/templates/tools over re-implementing by hand.
+- Follow its workflow exactly (steps, order, CLI commands, required outputs).
+- Use CLIs directly via Bash (e.g., `bd add`, `gemini`, `gh`), NOT MCP tools.
+- Prefer the Skill's scripts/templates/CLIs over re-implementing by hand.
 
 ### Gate 4 — Verification Loop (required)
 You must verify results with the fastest appropriate feedback loop:
