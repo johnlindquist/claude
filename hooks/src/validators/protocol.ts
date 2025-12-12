@@ -124,6 +124,18 @@ export function validateGitWorktree(cmd: string): ProtocolResult {
 }
 
 /**
+ * Autocorrect git push to pull --rebase first
+ */
+export function validateGitPush(cmd: string): ProtocolResult {
+  // Only intercept plain git push commands (not force push or other variants we shouldn't touch)
+  if (cmd.match(/^git\s+push(\s|$)/) && !cmd.includes("--force") && !cmd.includes("-f")) {
+    const newCmd = `git pull --rebase && ${cmd}`
+    return { action: "autocorrect", newCommand: newCmd, reason: `Auto-rebasing before push: "${newCmd}"` }
+  }
+  return { action: "allow" }
+}
+
+/**
  * Run all Bash protocol validators
  */
 export function validateBashCommand(cmd: string): ProtocolResult {
@@ -159,6 +171,11 @@ export function validateBashCommand(cmd: string): ProtocolResult {
   // git worktree block
   if (cmd.match(/^git\s+worktree\s/)) {
     return validateGitWorktree(cmd)
+  }
+
+  // git push -> git pull --rebase && git push
+  if (cmd.match(/^git\s+push(\s|$)/)) {
+    return validateGitPush(cmd)
   }
 
   return { action: "allow" }

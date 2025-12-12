@@ -25,5 +25,3 @@ Only when:
 1. Root cause is in external code you cannot modify
 2. You've documented WHY root cause can't be addressed
 3. User explicitly approves the trade-off
-
-**Use `Skill("investigate")` for debugging workflows.**

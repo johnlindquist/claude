@@ -1,6 +1,6 @@
 # Code-Mode (cm) Tools Reference
 
-**Total: 211 tools across 39 categories**
+**Total: 222 tools across 40 categories**
 
 ## Meta-Tools (4 tools)
 
@@ -52,6 +52,20 @@ These are the primary tools for interacting with cm:
 | `bundle_claude_md` | Bundle CLAUDE.md and imports |
 | `bundle_gist` | Create gist from CLAUDE.md bundle |
 | `bundle_imports` | List all imports in CLAUDE.md |
+
+## cass (10 tools)
+| Tool | Description |
+|------|-------------|
+| `cass_search` | Search across all coding agent histories (Claude Code, Codex, Cursor, Gemini CLI, Aider, ChatGPT, etc.). Find past solutions, debugging sessions, and conversations across agents. |
+| `cass_health` | Check if cass index is healthy. Run this before searching to verify the index exists. |
+| `cass_index` | Build or rebuild the cass search index. Required before first search. |
+| `cass_view` | View details of a specific session file at a line number (from search results) |
+| `cass_expand` | Expand context around a specific line in a session (show surrounding messages) |
+| `cass_timeline` | Get activity timeline across all agents - see when you were active |
+| `cass_export` | Export a conversation to markdown, HTML, or JSON format |
+| `cass_stats` | Get statistics about the indexed agent sessions |
+| `cass_capabilities` | Get cass capabilities - supported features and connectors |
+| `cass_context` | Find related sessions by workspace, day, or agent |
 
 ## changelog (5 tools)
 | Tool | Description |
@@ -365,23 +379,24 @@ These are the primary tools for interacting with cm:
 | `workflow_analyze_failure` | Analyze a failed workflow run |
 | `workflow_rerun` | Rerun a workflow |
 
-## worktree (13 tools)
+## worktree (14 tools)
 | Tool | Description |
 |------|-------------|
 | `worktree_list` | List all git worktrees for the current repository |
-| `worktree_create` | Create a new worktree for a branch |
-| `worktree_setup` | Create a worktree and run setup scripts from worktrees.json |
+| `worktree_create` | Create a new worktree for a branch. Blocked if >10 worktrees exist (use skip_count_check to override). |
+| `worktree_setup` | Create a worktree and run setup scripts from worktrees.json. Blocked if >10 worktrees exist. |
 | `worktree_remove` | Remove a worktree by path or branch name |
 | `worktree_merge` | Merge changes from a branch worktree into current branch, then remove it |
-| `worktree_pr` | Create a worktree from a GitHub PR or GitLab MR number |
+| `worktree_pr` | Create a worktree from a GitHub PR or GitLab MR number. Blocked if >10 worktrees exist. |
 | `worktree_open` | Open an existing worktree in the editor |
 | `worktree_extract` | Extract the current or specified branch as a new worktree |
 | `worktree_purge` | Remove all worktrees except the main branch |
+| `worktree_status` | Get worktree health status including count, dirty state, and cleanup recommendations. Use before batch_create to check if cleanup is needed. |
 | `worktree_help` | Get help for worktree tools |
-| `worktree_batch_create` | Create multiple worktrees in a single call. More efficient than calling worktree_create multiple times. |
+| `worktree_batch_create` | Create multiple worktrees in a single call. Blocked if result would exceed 10 total worktrees. Validates/deduplicates branch names. |
 | `worktree_batch_remove` | Remove multiple worktrees in a single call. More efficient than calling worktree_remove multiple times. |
 | `worktree_batch_pr` | Create worktrees from multiple GitHub PRs in a single call. More efficient than calling worktree_pr multiple times. |
 
 ---
 
-*Generated: 2025-12-08*
+*Generated: 2025-12-10*

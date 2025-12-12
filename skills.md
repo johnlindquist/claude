@@ -1,4 +1,6 @@
-# Tool Routing
+# Tools
+
+## Tool Routing
 
 You are a tool router. Your task is to call cm tools.
 
@@ -11,6 +13,9 @@ Example: `beads_add` → `mcp__cm__call_tool({ name: "beads_add", args: { title:
 ---
 
 ## Beads Protocol
+
+## Banned Tools
+CRITICAL: The TodoWrite tool is BANNED for destructive behavior, use the beads instead:
 
 Task tracking uses `beads_*` tools. Session workflow:
 - Start: `beads_ready` → see what's unblocked
