@@ -5,17 +5,11 @@
  * This separates policy (rules) from mechanism (code).
  */
 
-import { homedir } from "node:os"
-import { join } from "node:path"
-
 // ============================================================
-// PATHS
+// PATHS (none currently - add as needed)
 // ============================================================
 
-export const PATHS = {
-  /** Location of the cm-tools.json reference file */
-  CM_TOOLS_JSON: join(homedir(), ".claude", "hooks", "cm-tools.json"),
-}
+export const PATHS = {}
 
 // ============================================================
 // PAYLOAD LIMITS

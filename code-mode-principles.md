@@ -154,17 +154,22 @@ Our skills system directly implements Code Mode's progressive disclosure:
 - **Reusable patterns** - Skills encapsulate working solutions that can be referenced repeatedly
 - **SKILL.md convention** - Each skill folder contains documentation the model can reference
 
-### Integration with Code-Mode
+### Integration with CLI-First Skills
 
 ```
 # BAD: Load all tool docs upfront (traditional approach)
 [150k tokens of tool definitions in context]
 
-# GOOD: Progressive disclosure via skills + cm
-Skill("deep-think")  # Loads only deep-think docs (~2k tokens)
-→ Use mcp__cm__call_tool({ name: "think_deep", args: {...} }) tool with loaded context
+# GOOD: Progressive disclosure via skills + CLI
+Skill("think")  # Loads only think docs (~2k tokens)
+→ Use CLI directly: gemini -m pro -o text -e "" "complex reasoning prompt"
 → Heavy reasoning happens in subprocess
 → Summary returns to context
+
+# Example CLI usage (NOT MCP tools):
+bd add "task description"    # Task tracking (not mcp__cm__call_tool)
+gemini -m pro "query"        # AI research
+gh issue list                # GitHub operations
 ```
 
 ### The Skills-Rules Pattern

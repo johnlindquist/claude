@@ -1,107 +1,50 @@
 ---
 name: tool-creator
-description: Guide for creating new cm tools and skills. Use when user wants to create a tool, add a new capability, extend cm, or asks how to create tools/skills.
+description: Guide for creating new Skills with CLI commands. Use when user wants to create a skill, add a new capability, or asks how to create skills.
 ---
 
-# Tool Creator Skill
+# Skill Creator Guide
 
-A step-by-step guide for creating new cm tools and skills. This skill emphasizes **learning from existing examples** rather than static templates.
+A step-by-step guide for creating new Skills. Skills wrap CLI commands and provide documentation for Claude to use them effectively.
 
 ## When to Use This Skill
 
 Activate when user wants to:
-- Create a new tool or skill
-- Add new capability to cm
-- Understand how tools/skills work
-- Extend cm functionality
+- Create a new skill
+- Add new capability
+- Understand how skills work
+- Document a CLI workflow
 
-**Trigger phrases:** "create a tool", "make a tool", "new tool", "create a skill", "add cm tool", "extend cm", "how to create tool"
+**Trigger phrases:** "create a skill", "make a skill", "new skill", "add skill", "how to create skill"
 
 ---
 
-## The 4-Step Process
+## The 3-Step Process
 
-### Step 1: Study Existing Tools
+### Step 1: Study Existing Skills
 
-**BEFORE writing any code**, read these files to understand the patterns:
+**BEFORE writing any skill**, read these examples:
 
-| File | Purpose |
-|------|---------|
-| `.cm/tools/gemini.ts` | Complete tool example with all patterns |
-| `.cm/tools/shared/logging.ts` | Shared logging utilities |
-| `.cm/tools/shared/types.ts` | Common types (ProgressCallback, etc.) |
-| `.cm/tools/basic_memory.ts` | CLI tool integration example |
-| `.cm/tools/chrome_devtools.ts` | WebSocket/process management example |
+```bash
+# See all skills
+ls ~/.claude/skills/*/SKILL.md
 
-**Key patterns to observe:**
-```typescript
-// 1. Import shared utilities
-import { createLogger, extractErrorMessage, type ProgressCallback } from "./shared/index.ts";
-
-// 2. Create logger for this tool
-const log = createLogger("tool_name");
-
-// 3. Optional: Progress callback for long operations
-let globalProgressCallback: ProgressCallback | null = null;
-export function setProgressCallback(callback: ProgressCallback | null): void {
-  globalProgressCallback = callback;
-}
-
-// 4. Export async functions with typed args and returns
-export async function my_function(args: {
-  required_param: string;
-  optional_param?: number;
-}): Promise<{ success: boolean; result?: string; error?: string }> {
-  log.call("my_function", args);
-  const { required_param, optional_param } = args;
-
-  try {
-    // Implementation
-    const result = await doWork(required_param);
-    log.success("my_function", result);
-    return { success: true, result };
-  } catch (error) {
-    const err = extractErrorMessage(error);
-    log.error("my_function", err);
-    return { success: false, error: err };
-  }
-}
+# Study good examples
+cat ~/.claude/skills/beads/SKILL.md    # CLI-based task tracking
+cat ~/.claude/skills/gemini/SKILL.md   # AI research CLI
+cat ~/.claude/skills/github/SKILL.md   # gh CLI patterns
 ```
 
-### Step 2: Create the Tool File
+**Key patterns to observe:**
+- YAML frontmatter with name and description
+- Clear "When to Use" section
+- CLI command examples with explanations
+- Common workflows and patterns
+- Best practices
 
-**Location:** `.cm/tools/<tool_name>.ts`
+### Step 2: Create the Skill File
 
-1. Create the file following patterns from Step 1
-2. Use snake_case for:
-   - Filename: `my_tool.ts`
-   - Function names: `do_something()`
-   - Parameter names: `file_path`, `output_format`
-3. Every function must:
-   - Be `async` and `export`ed
-   - Take a single typed argument object
-   - Return `{ success: boolean; ...result fields; error?: string }`
-   - Call `log.call()` at start
-   - Call `log.success()` or `log.error()` before returning
-
-### Step 3: Create the Skill (Only if Needed)
-
-**Most tools don't need a skill file.** The `skills.md` trigger table routes to tool categories via meta-tools.
-
-**Create a skill ONLY when:**
-- The tool needs unique methodology/philosophy (like testing patterns)
-- The tool has lazy-load reference files (like review personas)
-- The workflow is complex enough to warrant documentation
-
-**If you do create one**, read these examples:
-
-| File | Learn About |
-|------|-------------|
-| `~/.claude/skills/review/SKILL.md` | Persona-based lazy loading |
-| `~/.claude/skills/ts-testing/SKILL.md` | Methodology without tools |
-| `~/.claude/skills/github/SKILL.md` | Reference file patterns |
-
-**Create:** `~/.claude/skills/<skill_name>/SKILL.md`
+**Location:** `~/.claude/skills/<skill_name>/SKILL.md`
 
 **Required structure:**
 ```markdown
@@ -112,160 +55,150 @@ description: Brief description with trigger keywords for discovery.
 
 # Skill Name
 
-Brief overview.
+Brief overview of what this skill does.
 
-## When to Use This Skill
+## Prerequisites
 
-- Trigger phrases and scenarios
-- When NOT to use
+Installation/setup commands if needed.
 
-## Tools Reference
+## CLI Reference
 
-### tool_name
+### Primary Command
+` ` `bash
+command --flag "argument"    # What it does
+command subcommand           # Another usage
 ` ` `
-Tool: mcp__cm__call_tool({ name: "namespace_tool_name", args: {...} })
-Args:
-  - arg_name: type (required/optional) - description
+
+## Common Workflows
+
+### Workflow 1: Name
+` ` `bash
+# Step 1: Description
+command1
+
+# Step 2: Description
+command2
 ` ` `
-Brief description.
-
-## Example Workflows
-
-[Show common usage patterns]
 
 ## Best Practices
 
-[Tips and guidelines]
+1. **Practice 1** - Explanation
+2. **Practice 2** - Explanation
 ```
 
-### Step 4: Register the Skill
+### Step 3: Test the Skill
 
-**Two files must be updated:**
+```bash
+# Verify the skill file exists
+cat ~/.claude/skills/<skill_name>/SKILL.md
 
-#### 4a. Add permission in `~/.claude/settings.json`
-
-Add to the `permissions.allow` array:
-```json
-{
-  "permissions": {
-    "allow": [
-      "Skill(existing-skill)",
-      "Skill(your-new-skill)",  // <-- Add this
-      "mcp__cm"
-    ]
-  }
-}
-```
-
-#### 4b. Add to `~/.claude/skills-rules.md`
-
-Add an entry following this format:
-```markdown
-## skill-name (brief category)
-**Triggers:** keyword1, keyword2, "phrase trigger", action words
-**When:** Description of when to use this skill.
+# Test in a new Claude session
+# Ask Claude to use the skill
 ```
 
 ---
-
-## Quick Reference: Tool Structure
-
-```
-.cm/tools/
-├── shared/
-│   ├── index.ts         # Re-exports all shared utilities
-│   ├── logging.ts       # createLogger() function
-│   └── types.ts         # ProgressCallback, common types
-├── gemini.ts            # Example: API/CLI integration
-├── basic_memory.ts      # Example: CLI tool wrapper
-├── chrome_devtools.ts   # Example: WebSocket management
-└── your_tool.ts         # Your new tool
-```
 
 ## Quick Reference: Skill Structure
 
 ```
 ~/.claude/skills/
 ├── your-skill/
-│   └── SKILL.md         # Main skill documentation (only if needed)
-├── review/              # Example: persona-based lazy loading
-├── ts-testing/          # Example: methodology without tools
-└── github/              # Example: reference file patterns
+│   └── SKILL.md         # Main skill documentation
+├── beads/               # Example: bd CLI
+├── gemini/              # Example: gemini CLI
+├── github/              # Example: gh CLI
+└── worktree/            # Example: git worktree patterns
 ```
-
-**Remember:** Most tools don't need skill files. Use `~/.claude/skills.md` trigger table instead.
 
 ## Checklist
 
-Before considering the tool complete:
+Before considering the skill complete:
 
-- [ ] Tool file created in `.cm/tools/`
-- [ ] Uses `createLogger()` from shared
-- [ ] All functions export async with typed args/returns
-- [ ] Error handling with `extractErrorMessage()`
-- [ ] `log.call()`, `log.success()`, `log.error()` in each function
-- [ ] Tested the tool works via `mcp__cm__call_tool`
-
-**Optional (only for complex workflows):**
-- [ ] SKILL.md created with proper frontmatter
-- [ ] Permission added to `settings.json` for `Skill(name)`
+- [ ] SKILL.md created with proper YAML frontmatter
+- [ ] Name and description in frontmatter
+- [ ] Clear prerequisites section
+- [ ] CLI commands documented with examples
+- [ ] Common workflows shown
+- [ ] Best practices included
+- [ ] Tested that Claude can find and use the skill
 
 ---
 
-## Example: Creating a "weather" Tool
+## Example: Creating a "docker" Skill
 
-### 1. Study existing tools
-```
-Read .cm/tools/gemini.ts
-Read .cm/tools/shared/logging.ts
-```
-
-### 2. Create `.cm/tools/weather.ts`
-```typescript
-import { createLogger, extractErrorMessage } from "./shared/index.ts";
-
-const log = createLogger("weather");
-
-export async function get_forecast(args: {
-  location: string;
-  days?: number;
-}): Promise<{ success: boolean; forecast?: string; error?: string }> {
-  log.call("get_forecast", args);
-  const { location, days = 3 } = args;
-
-  try {
-    // Implementation here
-    const forecast = await fetchWeather(location, days);
-    log.success("get_forecast", forecast);
-    return { success: true, forecast };
-  } catch (error) {
-    const err = extractErrorMessage(error);
-    log.error("get_forecast", err);
-    return { success: false, error: err };
-  }
-}
+### 1. Study existing skills
+```bash
+cat ~/.claude/skills/beads/SKILL.md
+cat ~/.claude/skills/gemini/SKILL.md
 ```
 
-### 3. Create `~/.claude/skills/weather/SKILL.md`
+### 2. Create `~/.claude/skills/docker/SKILL.md`
 ```markdown
 ---
-name: weather
-description: Get weather forecasts. Use when user asks about weather, forecast, temperature.
+name: docker
+description: Manage Docker containers and images. Use when working with containers, building images, or managing Docker services.
 ---
 
-# Weather Skill
+# Docker Skill
 
-## Tools Reference
+Manage Docker containers, images, and services.
 
-### get_forecast
+## Prerequisites
+
+` ` `bash
+# Verify Docker is installed
+docker --version
+
+# Ensure Docker daemon is running
+docker info
 ` ` `
-Tool: mcp__cm__call_tool({ name: "weather_get_forecast", args: {...} })
-Args:
-  - location: string (required) - City or location name
-  - days: number (optional, default: 3) - Days to forecast
+
+## CLI Reference
+
+### Container Management
+` ` `bash
+docker ps                           # List running containers
+docker ps -a                        # List all containers
+docker run -d -p 8080:80 nginx      # Run container in background
+docker stop <container>             # Stop container
+docker rm <container>               # Remove container
 ` ` `
+
+### Image Management
+` ` `bash
+docker images                       # List images
+docker build -t myapp .             # Build image
+docker pull nginx                   # Pull image
+docker rmi <image>                  # Remove image
+` ` `
+
+## Common Workflows
+
+### Build and Run
+` ` `bash
+# Build image from Dockerfile
+docker build -t myapp:latest .
+
+# Run the container
+docker run -d -p 3000:3000 --name myapp myapp:latest
+
+# View logs
+docker logs -f myapp
+` ` `
+
+## Best Practices
+
+1. **Use tags** - Always tag images with versions
+2. **Clean up** - Remove unused images: `docker image prune`
+3. **Use volumes** - Persist data with `-v` flag
+4. **Check logs** - Debug with `docker logs -f`
 ```
 
-### 4. Register
-- Add `"Skill(weather)"` to `settings.json`
-- Add weather entry to `skills-rules.md`
+### 3. Test it
+```bash
+# Verify file exists
+cat ~/.claude/skills/docker/SKILL.md
+
+# In a new Claude session, ask:
+# "Help me build a Docker image for my Node.js app"
+```
