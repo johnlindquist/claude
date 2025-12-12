@@ -13,7 +13,8 @@ agents-backup/
 cache/
 commands-backup/
 custom-prompts/
-debug/
+/debug/
+!skills/debug/
 file-history/
 ide/
 mcp/

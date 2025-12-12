@@ -42,6 +42,7 @@ Skills are in `~/.claude/skills/`. Claude discovers and uses them based on task 
 | `research` | `gh`, `gemini` | Deep research |
 | `think` | `gemini` | Structured reasoning |
 | `investigate` | `rg`, `gemini` | Debug investigation |
+| `debug` | `rg`, `gemini`, `gh` | Root cause debugging workflow |
 | `stuck` | `gemini` | Getting unstuck |
 | `council` | Multi-CLI | Multi-agent perspectives |
 
