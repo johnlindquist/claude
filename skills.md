@@ -1,5 +1,18 @@
 # Skills
 
+## CLI-First Approach
+
+**IMPORTANT:** Skills are CLI-based. Use the CLI directly via Bash, NOT MCP tools.
+
+```bash
+# DO THIS (CLI via Bash)
+Bash("bd add 'task description'")
+Bash("gemini -m pro -o text -e '' 'query'")
+
+# DO NOT DO THIS (MCP tools)
+mcp__cm__call_tool(...)  # BANNED
+```
+
 ## Available Skills
 
 Skills are in `~/.claude/skills/`. Claude discovers and uses them based on task context.
@@ -89,19 +102,20 @@ Skills are in `~/.claude/skills/`. Claude discovers and uses them based on task 
 
 ## Beads Protocol
 
-**CRITICAL:** The TodoWrite tool is BANNED. Use beads instead:
+**CRITICAL:** The TodoWrite tool is BANNED. Use the `bd` CLI instead:
 
 ```bash
-bd ready           # See unblocked work
-bd create "task"   # New task
-bd close ID        # Complete task
-bd sync            # End of session
+bd ready                    # See unblocked work
+bd add "task description"   # New task
+bd add -e "epic name"       # New epic
+bd close <ID>               # Complete task
+bd sync                     # End of session
 ```
 
 Session workflow:
 1. Start: `bd ready` → see what's unblocked
-2. New task: `bd create "title"`
-3. Done: `bd close ID`
+2. New task: `bd add "title"`
+3. Done: `bd close <ID>`
 4. End session: `bd sync`
 
 For complex projects: create epic → break into subtasks → show plan → get approval.

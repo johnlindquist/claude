@@ -13,11 +13,8 @@ import {
   validateEditPayload,
   validateWritePayload,
   validateBashCommand,
-  validateWorktreeArgs,
   markDenialsResolved,
   recordDenial,
-  isValidCmTool,
-  buildInvalidToolError,
 } from "./src/validators"
 
 // ============================================================
@@ -38,33 +35,18 @@ type BashToolInput = { command: string; description?: string }
 type EditToolInput = { file_path: string; old_string: string; new_string: string }
 type WriteToolInput = { file_path: string; content: string }
 type TaskToolInput = { description?: string; prompt?: string; subagent_type?: string }
-type CmCallToolInput = { name?: string; args?: Record<string, unknown> }
 
 // ============================================================
-// MCP CM TOOL VALIDATION
+// BASH COMMAND - BD CLI DETECTION (Resolve Denials)
 // ============================================================
 
-if (input.tool_name === "mcp__cm__call_tool") {
-  const toolInput = input.tool_input as CmCallToolInput
+if (input.tool_name === "Bash") {
+  const toolInput = input.tool_input as BashToolInput
+  const cmd = toolInput.command || ""
 
-  // Resolve denials when beads is used
-  if (toolInput.name === "beads_add" || toolInput.name === "beads_batch_add") {
+  // Resolve denials when bd CLI is used (CLI-first approach)
+  if (cmd.startsWith("bd add") || cmd.startsWith("bd batch-add") || cmd.includes("bd add")) {
     await markDenialsResolved(input.session_id, "beads_add")
-  }
-
-  // Validate worktree tool parameters
-  if (toolInput.name?.startsWith("worktree_") && toolInput.args) {
-    const error = validateWorktreeArgs(toolInput.name, toolInput.args)
-    if (error) exitDeny(error)
-  }
-
-  // Validate tool name exists
-  if (toolInput.name) {
-    const isValid = await isValidCmTool(toolInput.name)
-    if (!isValid) {
-      const error = await buildInvalidToolError(toolInput.name)
-      exitDeny(error)
-    }
   }
 }
 
@@ -114,7 +96,7 @@ if (input.tool_name === "Task") {
 
   if (hasMultiStepIndicator && beadsInitialized) {
     exitAllowWithMessage(
-      `<beads-reminder>Before delegating multi-step work to subagents, ensure you've created beads issues to track progress. Use beads_add BEFORE Task(Explore) for complex tasks.</beads-reminder>`
+      `<beads-reminder>Before delegating multi-step work to subagents, ensure you've created beads issues to track progress. Run: Bash("bd add 'task description'") BEFORE Task(Explore) for complex tasks.</beads-reminder>`
     )
   }
 }

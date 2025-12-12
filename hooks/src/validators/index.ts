@@ -5,5 +5,5 @@
 export * from "./payload"
 export * from "./protocol"
 export * from "./denials"
-export * from "./worktree"
-export * from "./cm-tools"
+// Removed: worktree (was MCP-specific validation)
+// Removed: cm-tools (was MCP tool name validation)

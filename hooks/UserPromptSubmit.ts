@@ -56,19 +56,22 @@ try {
 
         if (unresolvedDenials.length > 0) {
             const denialList = unresolvedDenials
-                .map(d => `- ${d.tool} → use ${d.alternative}`)
+                .map(d => `- ${d.tool} → use bd CLI instead`)
                 .join("\n")
 
             messages.push(`<denial-compliance-warning>
 🚨 UNRESOLVED TOOL DENIALS DETECTED
 
-You previously attempted forbidden tools but did NOT use the required alternatives:
+You previously attempted forbidden tools but did NOT use the required CLI alternatives:
 ${denialList}
 
 PER TOOL DENIAL PROTOCOL: You MUST resolve these BEFORE any other work.
-Do NOT proceed with Read, Edit, Bash, or Task until alternatives are called.
+Do NOT proceed with Read, Edit, or Task until you run the bd CLI.
 
-If beads is not initialized: Bash("bd init") first, then beads_add.
+REQUIRED: Bash("bd add 'task description'")
+
+If beads is not initialized: Bash("bd init") first.
+DO NOT use mcp__cm__call_tool. Use Bash with bd directly.
 </denial-compliance-warning>`)
         }
     }

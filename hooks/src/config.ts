@@ -155,50 +155,50 @@ Complete this final verification, then you may stop.`
 // ============================================================
 
 export const BLOCKED_TOOLS = {
-  TODO_WRITE: `🛑 BLOCKED: TodoWrite is FORBIDDEN in this project.
+  TODO_WRITE: `🛑 BLOCKED: TodoWrite is FORBIDDEN. Use the \`bd\` CLI instead.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️  MANDATORY NEXT ACTION - DO NOT SKIP
+⚠️  USE BEADS CLI (bd) - NOT MCP TOOLS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-You MUST immediately call beads_add. Do NOT proceed with any
-other tool (Read, Edit, Bash, Task, etc.) until you have
-successfully created beads issues.
+REQUIRED: Use the bd CLI directly via Bash:
 
-REQUIRED CALL:
-mcp__cm__call_tool({ name: "beads_add", args: { title: "your task", type: "task" } })
+\`\`\`bash
+bd add "task description"           # Create a task
+bd add -e "epic name"               # Create an epic
+bd batch-add "task1" "task2"        # Multiple tasks
+bd ready                            # See ready work
+bd close <ID>                       # Complete task
+bd sync                             # End of session
+\`\`\`
 
-If beads is not initialized, FIRST run: Bash("bd init")
-Then retry beads_add.
+If beads is not initialized: Bash("bd init")
 
-FAILURE TO COMPLY will result in repeated denials.
+DO NOT use mcp__cm__call_tool. Use Bash with bd directly.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 
-  GIT_WORKTREE: `🛑 BLOCKED: Raw 'git worktree' commands are FORBIDDEN.
+  GIT_WORKTREE: `🛑 BLOCKED: Raw 'git worktree' commands are discouraged.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️  USE WORKTREE TOOLS INSTEAD
+⚠️  READ THE WORKTREE SKILL FIRST
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-The worktree_* tools provide a better experience with:
+Before using git worktree commands, read the skill documentation:
+  cat ~/.claude/skills/worktree/SKILL.md
+
+The skill provides CLI patterns with:
 - Automatic setup and dependency installation
 - Editor integration (code, cursor, webstorm)
 - Proper cleanup and branch management
 
-AVAILABLE TOOLS:
-- worktree_list: List all worktrees
-- worktree_create: Create a new worktree for a branch
-- worktree_remove: Remove a worktree
-- worktree_pr: Create worktree from a GitHub PR
-- worktree_batch_create: Create multiple worktrees
-- worktree_batch_remove: Remove multiple worktrees
-- worktree_batch_pr: Create worktrees from multiple PRs
+Common patterns from the skill:
+\`\`\`bash
+git worktree add ../project-feature feature-branch
+git worktree list
+git worktree remove ../project-feature
+\`\`\`
 
-EXAMPLE:
-mcp__cm__call_tool({ name: "worktree_create", args: { branch: "feature-x" } })
-mcp__cm__call_tool({ name: "worktree_batch_create", args: { worktrees: [{ branch: "feat-1" }, { branch: "feat-2" }] } })
-
-NEVER use: git worktree add/remove/list/prune directly.
+Read the full SKILL.md for best practices and examples.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 }
 

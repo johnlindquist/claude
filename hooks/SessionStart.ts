@@ -38,14 +38,12 @@ if (!envFile) {
     process.exit(0)
 }
 
-// PHASE 1: Run git check, beads config check, worktree check, and cm tools export in parallel
-const [gitResult, beadsDirExists, worktreeResult, cmToolsResult] = await Promise.all([
+// PHASE 1: Run git check, beads config check, worktree check in parallel
+const [gitResult, beadsDirExists, worktreeResult] = await Promise.all([
     Bun.$`git rev-parse --is-inside-work-tree`.nothrow().quiet(),
     Bun.file(".beads/config.yaml").exists(),
     Bun.$`git worktree list`.nothrow().quiet(),
-    Bun.$`bun run ${process.env.HOME}/dev/cm/scripts/export-tools.ts`.nothrow().quiet()
 ])
-const cmToolsTable = cmToolsResult.exitCode === 0 ? cmToolsResult.stdout.toString().trim() : ""
 const gitInitialized = gitResult.exitCode === 0
 
 // Detect multiple worktrees (more than 1 line = worktree setup)
@@ -142,16 +140,23 @@ try {
 // Build rich context output
 const contextParts: string[] = []
 
-// Inject cm tools table first (most important for routing)
-if (cmToolsTable) {
-    contextParts.push(`<tools>
-${cmToolsTable}
-</tools>
-<routing>
-mcp__cm__get_tool_schema({ name: "category_toolname" })
-mcp__cm__call_tool({ name: "category_toolname", args })
-</routing>`)
-}
+// Inject skills reminder (CLI-based approach)
+contextParts.push(`<skills-reminder>
+Skills are CLI-based. Use the CLI directly via Bash, not MCP tools.
+
+**Core CLIs:**
+- \`bd\` - Task tracking: bd ready, bd add "task", bd close ID, bd sync
+- \`gemini\` - AI research: gemini -m pro -o text -e "" "query"
+- \`ubs\` - Bug scanning: ubs <files>
+- \`cass\` - Session history: cass search "query"
+- \`gh\` - GitHub: gh issue list, gh pr create
+
+**Skill Discovery:**
+Skills in ~/.claude/skills/ have SKILL.md files with CLI examples.
+Read the relevant SKILL.md before using a skill.
+
+**DO NOT use mcp__cm__call_tool.** Use Bash with the CLI directly.
+</skills-reminder>`)
 
 // Status indicators
 const statusParts: string[] = []
