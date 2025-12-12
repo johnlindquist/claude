@@ -2,15 +2,13 @@
 
 ## CLI-First Approach
 
-**IMPORTANT:** Skills are CLI-based. Use the CLI directly via Bash, NOT MCP tools.
+**IMPORTANT:** Skills are CLI-based. Use the CLI directly via Bash.
 
 ```bash
-# DO THIS (CLI via Bash)
+# Examples
 Bash("bd add 'task description'")
 Bash("gemini -m pro -o text -e '' 'query'")
-
-# DO NOT DO THIS (MCP tools)
-mcp__cm__call_tool(...)  # BANNED
+Bash("gh issue list")
 ```
 
 ## Available Skills

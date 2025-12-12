@@ -71,7 +71,6 @@ Do NOT proceed with Read, Edit, or Task until you run the bd CLI.
 REQUIRED: Bash("bd add 'task description'")
 
 If beads is not initialized: Bash("bd init") first.
-DO NOT use mcp__cm__call_tool. Use Bash with bd directly.
 </denial-compliance-warning>`)
         }
     }

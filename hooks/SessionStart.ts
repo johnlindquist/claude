@@ -142,7 +142,7 @@ const contextParts: string[] = []
 
 // Inject skills reminder (CLI-based approach)
 contextParts.push(`<skills-reminder>
-Skills are CLI-based. Use the CLI directly via Bash, not MCP tools.
+Skills are CLI-based. Use the CLI directly via Bash.
 
 **Core CLIs:**
 - \`bd\` - Task tracking: bd ready, bd add "task", bd close ID, bd sync
@@ -154,8 +154,6 @@ Skills are CLI-based. Use the CLI directly via Bash, not MCP tools.
 **Skill Discovery:**
 Skills in ~/.claude/skills/ have SKILL.md files with CLI examples.
 Read the relevant SKILL.md before using a skill.
-
-**DO NOT use mcp__cm__call_tool.** Use Bash with the CLI directly.
 </skills-reminder>`)
 
 // Status indicators

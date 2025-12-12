@@ -152,7 +152,7 @@ export const BLOCKED_TOOLS = {
   TODO_WRITE: `🛑 BLOCKED: TodoWrite is FORBIDDEN. Use the \`bd\` CLI instead.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️  USE BEADS CLI (bd) - NOT MCP TOOLS
+⚠️  USE BEADS CLI (bd)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 REQUIRED: Use the bd CLI directly via Bash:
@@ -167,8 +167,6 @@ bd sync                             # End of session
 \`\`\`
 
 If beads is not initialized: Bash("bd init")
-
-DO NOT use mcp__cm__call_tool. Use Bash with bd directly.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 
   GIT_WORKTREE: `🛑 BLOCKED: Raw 'git worktree' commands are discouraged.

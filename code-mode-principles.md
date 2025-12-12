@@ -166,8 +166,8 @@ Skill("think")  # Loads only think docs (~2k tokens)
 → Heavy reasoning happens in subprocess
 → Summary returns to context
 
-# Example CLI usage (NOT MCP tools):
-bd add "task description"    # Task tracking (not mcp__cm__call_tool)
+# Example CLI usage:
+bd add "task description"    # Task tracking
 gemini -m pro "query"        # AI research
 gh issue list                # GitHub operations
 ```
