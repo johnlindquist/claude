@@ -149,24 +149,15 @@ Complete this final verification, then you may stop.`
 // ============================================================
 
 export const BLOCKED_TOOLS = {
-  TODO_WRITE: `🛑 BLOCKED: TodoWrite is FORBIDDEN. Use the \`bd\` CLI instead.
+  TODO_WRITE: `🛑 BLOCKED: TodoWrite is FORBIDDEN.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️  USE BEADS CLI (bd)
+⚠️  LOAD THE BEADS SKILL INSTEAD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-REQUIRED: Use the bd CLI directly via Bash:
+REQUIRED: Skill("beads")
 
-\`\`\`bash
-bd add "task description"           # Create a task
-bd add -e "epic name"               # Create an epic
-bd batch-add "task1" "task2"        # Multiple tasks
-bd ready                            # See ready work
-bd close <ID>                       # Complete task
-bd sync                             # End of session
-\`\`\`
-
-If beads is not initialized: Bash("bd init")
+Then follow the skill's instructions for task tracking.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 
   GIT_WORKTREE: `🛑 BLOCKED: Raw 'git worktree' commands are discouraged.

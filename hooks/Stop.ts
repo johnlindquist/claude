@@ -13,6 +13,7 @@ import { readdir, stat } from "node:fs/promises"
 import { join } from "node:path"
 import { updateSessionStats, saveSessionStats } from "./src/stats"
 import { EXHAUSTIVE_MODE, TIMING, getProjectTmpDir } from "./src/config"
+import { alertTab } from "./src/io"
 
 const input = (await Bun.stdin.json()) as StopHookInput
 
@@ -140,6 +141,9 @@ if (blockingReasons.length > 0) {
     }
     console.log(JSON.stringify(output))
 } else {
+    // Alert WezTerm tab that Claude has stopped
+    alertTab('stop')
+
     // Allow stop
     const output: HookJSONOutput = { decision: undefined }
     console.log(JSON.stringify(output))

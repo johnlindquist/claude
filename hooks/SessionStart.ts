@@ -140,20 +140,19 @@ try {
 // Build rich context output
 const contextParts: string[] = []
 
-// Inject skills reminder (CLI-based approach)
+// Inject skills reminder (lazy-load approach)
 contextParts.push(`<skills-reminder>
-Skills are CLI-based. Use the CLI directly via Bash.
+Use Skill() to load capabilities before using them.
 
-**Core CLIs:**
-- \`bd\` - Task tracking: bd ready, bd add "task", bd close ID, bd sync
-- \`gemini\` - AI research: gemini -m pro -o text -e "" "query"
-- \`ubs\` - Bug scanning: ubs <files>
-- \`cass\` - Session history: cass search "query"
-- \`gh\` - GitHub: gh issue list, gh pr create
+**Key Skills:**
+- \`beads\` - Task tracking (replaces TodoWrite)
+- \`gemini\` - AI research
+- \`ubs\` - Bug scanning
+- \`github\` - GitHub operations
 
-**Skill Discovery:**
-Skills in ~/.claude/skills/ have SKILL.md files with CLI examples.
-Read the relevant SKILL.md before using a skill.
+**Usage:** \`Skill("beads")\` → then follow its instructions.
+
+Do not guess CLI commands. Load the skill first.
 </skills-reminder>`)
 
 // Status indicators

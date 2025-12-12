@@ -56,21 +56,18 @@ try {
 
         if (unresolvedDenials.length > 0) {
             const denialList = unresolvedDenials
-                .map(d => `- ${d.tool} → use bd CLI instead`)
+                .map(d => `- ${d.tool} → load beads skill instead`)
                 .join("\n")
 
             messages.push(`<denial-compliance-warning>
 🚨 UNRESOLVED TOOL DENIALS DETECTED
 
-You previously attempted forbidden tools but did NOT use the required CLI alternatives:
+You previously attempted forbidden tools:
 ${denialList}
 
-PER TOOL DENIAL PROTOCOL: You MUST resolve these BEFORE any other work.
-Do NOT proceed with Read, Edit, or Task until you run the bd CLI.
+REQUIRED: Skill("beads") → then follow its instructions.
 
-REQUIRED: Bash("bd add 'task description'")
-
-If beads is not initialized: Bash("bd init") first.
+Do NOT proceed with other work until you load and use the skill.
 </denial-compliance-warning>`)
         }
     }

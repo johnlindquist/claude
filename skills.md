@@ -1,138 +1,110 @@
 # Skills
 
-## CLI-First Approach
+Skills provide specialized capabilities. **Always load a skill before using it.**
 
-**IMPORTANT:** Skills are CLI-based. Use the CLI directly via Bash.
+## How to Use Skills
 
-```bash
-# Examples
-Bash("bd add 'task description'")
-Bash("gemini -m pro -o text -e '' 'query'")
-Bash("gh issue list")
+```
+Skill("skill-name")  # Load the skill, then follow its instructions
 ```
 
-## Available Skills
-
-Skills are in `~/.claude/skills/`. Claude discovers and uses them based on task context.
-
-### Core Skills
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `beads` | `bd` | Task tracking and issue management |
-| `gemini` | `gemini` | AI research, analysis, web search |
-| `cass` | `cass` | Search coding agent session history |
-| `ubs` | `ubs` | Bug scanning across languages |
-| `cass-memory` | `cm` | Learning playbook and context |
-| `memory` | `basic-memory` | Persistent knowledge storage |
-
-### GitHub & Git Skills
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `github` | `gh` | GitHub issues management |
-| `workflow` | `gh` | CI/CD workflow management |
-| `worktree` | `git` | Parallel branch development |
-| `changelog` | `git`, `gh` | Release notes generation |
-| `diff-preview` | `git` | Diff analysis and preview |
-
-### Development Skills
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `deps` | `npm`/`yarn`/`pnpm` | Dependency management |
-| `testgen` | `jest`/`vitest` | Test generation |
-| `perf` | `node`, `lighthouse` | Performance profiling |
-| `refactor` | `gemini` | Code modernization |
-| `promptfoo` | `npx promptfoo` | Prompt testing |
-
-### Research & Analysis
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `research` | `gh`, `gemini` | Deep research |
-| `think` | `gemini` | Structured reasoning |
-| `investigate` | `rg`, `gemini` | Debug investigation |
-| `debug` | `rg`, `gemini`, `gh` | Root cause debugging workflow |
-| `stuck` | `gemini` | Getting unstuck |
-| `council` | Multi-CLI | Multi-agent perspectives |
-
-### Database & Services
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `db` | `sqlite3`/`psql`/`mysql` | Database operations |
-| `linear` | API | Linear issue tracking |
-| `sentry` | `sentry-cli` | Error monitoring |
-| `chrome` | Puppeteer/Playwright | Browser automation |
-
-### Content & Design
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `article` | `claude` | Article generation |
-| `brainstorm` | `gemini` | Idea generation |
-| `design` | - | Design tokens |
-| `figma` | API | Figma integration |
-| `gemini-image` | `gemini` | Image analysis |
-
-### Utilities
-
-| Skill | CLI | Purpose |
-|-------|-----|---------|
-| `tmux` | `tmux` | Session management |
-| `wezterm` | `wezterm` | Terminal config |
-| `bundle` | `gh` | Code bundling/gists |
-| `spider` | `curl` | Web crawling |
-| `repo` | - | Repository context |
-
-### Session Management
-
-| Skill | Purpose |
-|-------|---------|
-| `long-agent` | Extended session tracking |
-| `pipeline` | Multi-step workflows |
-| `lessons` | Capture learnings |
-| `deepwiki` | Repository documentation |
-| `agent-mail` | Multi-agent coordination |
+**Do not guess CLI commands.** Load the skill first to get the correct syntax.
 
 ---
 
-## Beads Protocol
+## Available Skills
 
-**CRITICAL:** The TodoWrite tool is BANNED. Use the `bd` CLI instead:
+### Task Tracking
+| Skill | Purpose |
+|-------|---------|
+| `beads` | Issue tracking with dependencies (replaces TodoWrite) |
 
-```bash
-bd ready                    # See unblocked work
-bd add "task description"   # New task
-bd add -e "epic name"       # New epic
-bd close <ID>               # Complete task
-bd sync                     # End of session
-```
+### AI & Research
+| Skill | Purpose |
+|-------|---------|
+| `gemini` | AI research, analysis, web search |
+| `think` | Structured reasoning |
+| `council` | Multi-agent perspectives |
+| `research` | Deep research |
+| `brainstorm` | Idea generation |
 
-Session workflow:
-1. Start: `bd ready` → see what's unblocked
-2. New task: `bd add "title"`
-3. Done: `bd close <ID>`
-4. End session: `bd sync`
+### Code Quality
+| Skill | Purpose |
+|-------|---------|
+| `ubs` | Bug scanning |
+| `review` | Code review personas |
+| `testgen` | Test generation |
+| `refactor` | Code modernization |
 
-For complex projects: create epic → break into subtasks → show plan → get approval.
+### Debugging
+| Skill | Purpose |
+|-------|---------|
+| `investigate` | Debug investigation |
+| `debug` | Root cause debugging |
+| `stuck` | Getting unstuck |
+
+### GitHub & Git
+| Skill | Purpose |
+|-------|---------|
+| `github` | GitHub issues |
+| `workflow` | CI/CD workflows |
+| `worktree` | Parallel branches |
+| `changelog` | Release notes |
+| `diff-preview` | Diff analysis |
+
+### Session History
+| Skill | Purpose |
+|-------|---------|
+| `cass` | Search coding agent sessions |
+| `cass-memory` | Learning playbook |
+| `memory` | Persistent knowledge |
+| `lessons` | Capture learnings |
+
+### Development
+| Skill | Purpose |
+|-------|---------|
+| `deps` | Dependency management |
+| `perf` | Performance profiling |
+| `promptfoo` | Prompt testing |
+| `db` | Database operations |
+
+### Services
+| Skill | Purpose |
+|-------|---------|
+| `linear` | Linear issues |
+| `sentry` | Error monitoring |
+| `chrome` | Browser automation |
+| `figma` | Figma integration |
+
+### Utilities
+| Skill | Purpose |
+|-------|---------|
+| `tmux` | Terminal sessions |
+| `bundle` | Code bundling |
+| `spider` | Web crawling |
+| `repo` | Repository context |
+| `article` | Article generation |
+| `design` | Design tokens |
+| `gemini-image` | Image analysis |
+
+### Session Management
+| Skill | Purpose |
+|-------|---------|
+| `long-agent` | Extended sessions |
+| `pipeline` | Multi-step workflows |
+| `deepwiki` | Repository docs |
+| `agent-mail` | Multi-agent coordination |
 
 ---
 
 ## Skill Discovery
 
-Claude automatically discovers skills based on:
-- Task description keywords
-- SKILL.md description field
-- Context from conversation
-
-To see available skills:
+To see all available skills:
 ```bash
 ls ~/.claude/skills/*/SKILL.md
 ```
 
-To view a skill:
+To manually read a skill (if Skill() unavailable):
 ```bash
-cat ~/.claude/skills/gemini/SKILL.md
+cat ~/.claude/skills/<name>/SKILL.md
 ```

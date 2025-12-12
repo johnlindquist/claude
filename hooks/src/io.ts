@@ -129,3 +129,19 @@ export function log(...args: unknown[]): void {
 export function warn(...args: unknown[]): void {
   console.error("[hook:warn]", ...args)
 }
+
+/**
+ * Alert the WezTerm tab via bell and user variable
+ * Safe to call - writes to stderr, won't corrupt JSON output
+ *
+ * WezTerm can detect the user variable in 'user-var-changed' event
+ * and customize tab appearance based on alert type.
+ */
+export function alertTab(type: 'bell' | 'stop' | 'notification' = 'bell'): void {
+  // Set user variable for WezTerm to detect alert type
+  const value = Buffer.from(type).toString('base64')
+  Bun.stderr.write(`\x1b]1337;SetUserVar=claude_alert=${value}\x07`)
+
+  // Also ring the bell for immediate feedback
+  Bun.stderr.write('\x07')
+}

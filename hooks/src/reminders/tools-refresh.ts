@@ -1,7 +1,7 @@
 import type { Reminder, ReminderContext, ReminderResult } from "./types"
 
 /**
- * Skills refresh reminder - reminds Claude about CLI-first approach
+ * Skills refresh reminder - reminds Claude to use Skill() for lazy loading
  */
 export const toolsRefreshReminder: Reminder = {
   id: "tools-refresh",
@@ -14,19 +14,15 @@ export const toolsRefreshReminder: Reminder = {
       content: `<reminder type="skills">
 **Skills Refresh** (prompt ${ctx.stats.promptCount})
 
-**Core CLIs:**
-\`\`\`bash
-bd ready                    # See ready work
-bd add "task description"   # Create task
-bd close <ID>               # Complete task
-bd sync                     # End of session
+Load skills before using them: \`Skill("name")\`
 
-gemini -m pro -o text -e "" "query"   # AI research
-ubs <files>                           # Bug scanning
-gh issue list                         # GitHub
-\`\`\`
+**Common skills:**
+- \`beads\` - Task tracking
+- \`gemini\` - AI research
+- \`ubs\` - Bug scanning
+- \`github\` - GitHub ops
 
-**Need help?** Read the skill: \`cat ~/.claude/skills/<name>/SKILL.md\`
+Do not guess CLI commands. Load the skill first.
 </reminder>`
     }
   }
