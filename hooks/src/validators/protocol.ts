@@ -4,7 +4,7 @@
  * Enforces shell command protocols (gh formatting, npm->bun, etc.)
  */
 
-import { PROTOCOL_MESSAGES, NPM_POLICY, BLOCKED_TOOLS } from "../config"
+import { PROTOCOL_MESSAGES, NPM_POLICY } from "../config"
 
 export type ProtocolResult =
   | { action: "allow" }
@@ -114,16 +114,6 @@ export function validateNpxCommand(cmd: string): ProtocolResult {
 }
 
 /**
- * Check for blocked git worktree commands
- */
-export function validateGitWorktree(cmd: string): ProtocolResult {
-  if (cmd.match(/^git\s+worktree\s/)) {
-    return { action: "deny", reason: BLOCKED_TOOLS.GIT_WORKTREE }
-  }
-  return { action: "allow" }
-}
-
-/**
  * Autocorrect git push to pull --rebase first
  */
 export function validateGitPush(cmd: string): ProtocolResult {
@@ -166,11 +156,6 @@ export function validateBashCommand(cmd: string): ProtocolResult {
   // npx -> bunx autocorrect
   if (cmd.startsWith("npx ")) {
     return validateNpxCommand(cmd)
-  }
-
-  // git worktree block
-  if (cmd.match(/^git\s+worktree\s/)) {
-    return validateGitWorktree(cmd)
   }
 
   // git push -> git pull --rebase && git push

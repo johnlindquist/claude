@@ -160,29 +160,6 @@ REQUIRED: Skill("beads")
 Then follow the skill's instructions for task tracking.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 
-  GIT_WORKTREE: `🛑 BLOCKED: Raw 'git worktree' commands are discouraged.
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⚠️  READ THE WORKTREE SKILL FIRST
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-Before using git worktree commands, read the skill documentation:
-  cat ~/.claude/skills/worktree/SKILL.md
-
-The skill provides CLI patterns with:
-- Automatic setup and dependency installation
-- Editor integration (code, cursor, webstorm)
-- Proper cleanup and branch management
-
-Common patterns from the skill:
-\`\`\`bash
-git worktree add ../project-feature feature-branch
-git worktree list
-git worktree remove ../project-feature
-\`\`\`
-
-Read the full SKILL.md for best practices and examples.
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
 }
 
 // ============================================================
