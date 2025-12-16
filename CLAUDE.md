@@ -66,3 +66,4 @@ Skills: [used] | Cmds: [ran] | Changed: [files] | Risks: [any]
 @~/.claude/scripting-preferences.md
 @~/.claude/git-preferences.md
 @~/.claude/logging-preferences.md
+# test comment
