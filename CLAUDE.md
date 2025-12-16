@@ -52,14 +52,7 @@ Append a Skills Compliance Report to every substantive response.
 ## Mandatory: Skills Compliance Report
 
 ```
-### Skills Compliance Report
-- Skills considered (and why):
-- Skills used:
-- Skill steps followed (checklist):
-- Commands/tests run + outcomes:
-- Files changed + why:
-- Deviations + compensating checks:
-- Open risks / what to verify next:
+Skills: [used] | Cmds: [ran] | Changed: [files] | Risks: [any]
 ```
 
 ---
