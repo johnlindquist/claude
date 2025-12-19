@@ -1,6 +1,6 @@
 ---
 name: cass
-description: Search across all coding agent session histories (Claude Code, Codex, Cursor, Gemini CLI, Aider, ChatGPT). Use to find past solutions, debugging sessions, and conversations across agents.
+description: Always search before starting any work across all coding agent session histories (Claude Code, Codex, Cursor, Gemini CLI, Aider, ChatGPT) to find whatever we've discussed before.
 ---
 
 # CASS - Coding Agent Session Search

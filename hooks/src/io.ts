@@ -145,3 +145,56 @@ export function alertTab(type: 'bell' | 'stop' | 'notification' = 'bell'): void 
   // Also ring the bell for immediate feedback
   Bun.stderr.write('\x07')
 }
+
+/**
+ * Change the pane's background color using OSC 11 escape sequence.
+ * This changes the terminal's default background color.
+ *
+ * @param color - Hex color like "#331111" or "reset" to restore default
+ */
+export function setPaneBackground(color: string): void {
+  log(`setPaneBackground called with: ${color}`)
+  if (color === 'reset') {
+    // OSC 111 resets background to default
+    Bun.stderr.write('\x1b]111\x07')
+    log('Sent OSC 111 (reset background)')
+  } else {
+    // OSC 11 sets background color
+    // Format: OSC 11 ; color ST
+    Bun.stderr.write(`\x1b]11;${color}\x07`)
+    log(`Sent OSC 11 with color ${color}`)
+  }
+}
+
+/**
+ * Set a user variable for WezTerm to detect pane state
+ */
+export function setPaneState(state: 'waiting' | 'active'): void {
+  const value = Buffer.from(state).toString('base64')
+  Bun.stderr.write(`\x1b]1337;SetUserVar=claude_pane_state=${value}\x07`)
+  log(`Set user var claude_pane_state=${state}`)
+}
+
+/**
+ * Set pane to "waiting" state - dim red background to indicate Claude stopped
+ */
+export function setPaneWaiting(): void {
+  log('setPaneWaiting called')
+  // Set user variable for WezTerm Lua to detect
+  setPaneState('waiting')
+  // Also try OSC 11 for terminal-level color change
+  setPaneBackground('#1a0a0a')
+  // Alert tab
+  alertTab('stop')
+}
+
+/**
+ * Reset pane to normal state - restores default background
+ */
+export function setPaneActive(): void {
+  log('setPaneActive called')
+  // Set user variable for WezTerm Lua to detect
+  setPaneState('active')
+  // Reset background
+  setPaneBackground('reset')
+}

@@ -5,56 +5,81 @@ description: Query DeepWiki for repository documentation and structure. Use to u
 
 # DeepWiki - Repository Documentation
 
-Query DeepWiki for automatically generated documentation about repositories.
+Query DeepWiki for AI-generated documentation about any public GitHub repository.
 
 ## Overview
 
-DeepWiki (devin.ai/deepwiki) provides AI-generated documentation for GitHub repositories, including:
-- Repository structure
+DeepWiki (deepwiki.com) provides AI-generated documentation for GitHub repositories, including:
+- Repository structure and architecture
 - API documentation
 - Code explanations
-- Architecture overviews
+- Interactive diagrams
 
-## API Access
+## Quick Start
 
-Base URL: `https://api.devin.ai/deepwiki`
+**URL Pattern**: Replace `github.com` with `deepwiki.com` in any repo URL:
+- `github.com/vercel/next.js` → `deepwiki.com/vercel/next.js`
 
-### Get Repository Structure
+## MCP Server Setup
+
+DeepWiki provides a free MCP server with no authentication required for public repos.
+
+### Add to Claude Code (one-time setup)
 
 ```bash
-REPO="owner/repo"
-curl -s "https://api.devin.ai/deepwiki/v1/repos/$REPO/structure" | jq
+claude mcp add -s user -t http deepwiki https://mcp.deepwiki.com/mcp
 ```
 
-### Get Contents
+### For Cursor/Windsurf
 
-```bash
-curl -s "https://api.devin.ai/deepwiki/v1/repos/$REPO/contents" | jq
+Add to your MCP config:
+```json
+{
+  "mcpServers": {
+    "deepwiki": {
+      "serverUrl": "https://mcp.deepwiki.com/sse"
+    }
+  }
+}
 ```
 
-### Ask Questions
+## Available MCP Tools
+
+Once configured, these tools become available:
+
+| Tool | Purpose |
+|------|---------|
+| `read_wiki_structure` | Get documentation topics/structure for a repo |
+| `read_wiki_contents` | Retrieve actual documentation content |
+| `ask_question` | Ask AI-powered questions about the repo |
+
+## Usage Examples
+
+### Via WebFetch (works immediately)
 
 ```bash
-QUESTION="How does authentication work?"
-curl -s "https://api.devin.ai/deepwiki/v1/repos/$REPO/ask" \
-  -H "Content-Type: application/json" \
-  -d "{\"question\": \"$QUESTION\"}" | jq
+# Fetch documentation overview
+WebFetch https://deepwiki.com/owner/repo "Summarize the architecture"
+
+# Example
+WebFetch https://deepwiki.com/vercel/next.js "How does routing work?"
 ```
 
-## Alternative: GitHub + AI
+### Via MCP (after setup)
 
-If DeepWiki is unavailable, use GitHub API with AI analysis:
+Use the MCP tools directly:
+- `mcp__deepwiki__read_wiki_structure` - Get repo structure
+- `mcp__deepwiki__read_wiki_contents` - Get documentation
+- `mcp__deepwiki__ask_question` - Ask questions
 
-### Get Repository Info
+## Fallback: GitHub + AI
+
+If DeepWiki lacks coverage for a repo, use GitHub API:
+
+### Get Repository Overview
 
 ```bash
-gh api repos/owner/repo | jq '{
-  description,
-  language,
-  topics,
-  default_branch,
-  stargazers_count
-}'
+gh api repos/owner/repo | jq '{description, language, topics, stars: .stargazers_count}'
 ```
 
 ### Get README
@@ -70,132 +95,27 @@ gh api repos/owner/repo/git/trees/main?recursive=1 | \
   jq -r '.tree[] | select(.type == "blob") | .path' | head -50
 ```
 
-### Analyze with AI
+## Wire Protocols
 
-```bash
-# Get key files
-README=$(gh api repos/owner/repo/readme --jq '.content' | base64 -d)
-PACKAGE=$(gh api repos/owner/repo/contents/package.json --jq '.content' | base64 -d 2>/dev/null)
-
-gemini -m pro -o text -e "" "Analyze this repository:
-
-README:
-$README
-
-package.json:
-$PACKAGE
-
-Provide:
-1. What does this project do?
-2. Key technologies used
-3. How to get started
-4. Main entry points
-5. Architecture overview"
-```
-
-## Workflow Patterns
-
-### Understand New Library
-
-```bash
-#!/bin/bash
-REPO=$1
-
-echo "=== Repository Overview ==="
-gh api repos/$REPO | jq '{description, language, topics, stars: .stargazers_count}'
-
-echo ""
-echo "=== README ==="
-gh api repos/$REPO/readme --jq '.content' | base64 -d | head -100
-
-echo ""
-echo "=== Key Files ==="
-gh api repos/$REPO/git/trees/main?recursive=1 | \
-  jq -r '.tree[] | select(.path | test("^(src/|lib/)?index\\.(ts|js|py)$|^main\\.(ts|js|py)$|^setup\\.py$|^Cargo\\.toml$")) | .path'
-```
-
-### Find Usage Examples
-
-```bash
-# Search for example files
-gh api repos/$REPO/git/trees/main?recursive=1 | \
-  jq -r '.tree[] | select(.path | test("example|demo|sample", "i")) | .path'
-
-# Get example content
-gh api repos/$REPO/contents/examples/basic.js --jq '.content' | base64 -d
-```
-
-### Understand API
-
-```bash
-# Find API-related files
-gh api repos/$REPO/git/trees/main?recursive=1 | \
-  jq -r '.tree[] | select(.path | test("api|routes|handlers|controllers", "i")) | .path' | head -20
-
-# Get specific file
-FILE="src/api/index.ts"
-gh api repos/$REPO/contents/$FILE --jq '.content' | base64 -d
-```
-
-### Compare Versions
-
-```bash
-# List releases
-gh release list -R owner/repo --limit 5
-
-# Get changelog
-gh api repos/owner/repo/contents/CHANGELOG.md --jq '.content' | base64 -d | head -100
-
-# Compare tags
-gh api repos/owner/repo/compare/v1.0.0...v2.0.0 | jq '.files | length'
-```
-
-## Documentation Search
-
-### Find Docs
-
-```bash
-# Documentation files
-gh api repos/$REPO/git/trees/main?recursive=1 | \
-  jq -r '.tree[] | select(.path | test("docs/|README|CONTRIBUTING|\.md$", "i")) | .path'
-```
-
-### Search Code
-
-```bash
-# Search in repository
-gh search code "function authenticate" --repo owner/repo --json path,textMatches
-
-# Using GitHub search API
-gh api search/code -X GET -f q="authenticate repo:owner/repo" | \
-  jq '.items[] | {path, repository: .repository.full_name}'
-```
-
-## Quick Reference Lookup
-
-```bash
-#!/bin/bash
-# lookup.sh REPO TOPIC
-
-REPO=$1
-TOPIC=$2
-
-# Get relevant files
-FILES=$(gh api repos/$REPO/git/trees/main?recursive=1 | \
-  jq -r ".tree[] | select(.path | test(\"$TOPIC\", \"i\")) | .path" | head -5)
-
-for file in $FILES; do
-  echo "=== $file ==="
-  gh api repos/$REPO/contents/$file --jq '.content' | base64 -d | head -50
-  echo ""
-done
-```
+Two protocols are supported:
+- **SSE** at `https://mcp.deepwiki.com/sse` - Official MCP spec
+- **HTTP** at `https://mcp.deepwiki.com/mcp` - Cloudflare/OpenAI compatible
 
 ## Best Practices
 
-1. **Start with README** - Usually explains the basics
-2. **Check examples** - Real usage patterns
-3. **Read source** - When docs are lacking
-4. **Check issues** - Common problems and solutions
-5. **Use AI** - Summarize large codebases
-6. **Cache responses** - API has rate limits
+1. **Use WebFetch first** - Works without MCP setup
+2. **Check if repo is indexed** - Popular repos have better coverage
+3. **Ask specific questions** - DeepWiki excels at targeted queries
+4. **Fall back to GitHub** - For unindexed or private repos
+
+## Limitations
+
+- **Public repos only** - Private repos require Devin account
+- **Coverage varies** - 50,000+ popular repos indexed
+- **No authentication** - Can't access private documentation
+
+## Resources
+
+- Website: https://deepwiki.com
+- Docs: https://docs.devin.ai/work-with-devin/deepwiki
+- GitHub: https://github.com/CognitionAI/deepwiki

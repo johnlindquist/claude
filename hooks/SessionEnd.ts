@@ -10,7 +10,8 @@ const cleanupResults: string[] = []
 // ============================================================
 // TASK 9: SessionEnd Cleanup
 // 1. Sync beads to git if initialized
-// 2. Clean up session temp files
+// 2. Run cass-memory reflect to extract learnings
+// 3. Clean up session temp files
 // ============================================================
 
 // 1. Sync beads if initialized
@@ -23,7 +24,26 @@ if (beadsInitialized) {
     }
 }
 
-// 2. Clean up session temp files
+// 2. Run cass-memory reflect to process this session's learnings
+// Check if cass-memory is available first
+const cmExists = await Bun.$`which cm`.nothrow().quiet()
+if (cmExists.exitCode === 0) {
+    // Run reflect with --days 1 to only process recent sessions
+    // Use Promise.race for timeout since ShellPromise doesn't have .timeout()
+    const reflectPromise = Bun.$`cm reflect --days 1`.nothrow().quiet()
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 30000))
+    const reflectResult = await Promise.race([reflectPromise, timeoutPromise])
+
+    if (reflectResult === null) {
+        cleanupResults.push("cass-memory reflect timed out")
+    } else if (reflectResult.exitCode === 0) {
+        cleanupResults.push("cass-memory reflected")
+    } else {
+        cleanupResults.push("cass-memory reflect skipped (no new patterns)")
+    }
+}
+
+// 3. Clean up session temp files
 // Get current project directory name for temp file cleanup
 const cwd = process.cwd()
 const projectName = basename(cwd)

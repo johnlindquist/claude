@@ -254,12 +254,56 @@ if (reminderResult.shouldRemind && reminderResult.reminder) {
 }
 
 // ============================================================
+// KNOWLEDGE FRESHNESS REMINDER
+// Inject current date and reminder about knowledge cutoff
+// ============================================================
+const now = new Date()
+const timestamp = now.toISOString()
+const dateString = now.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+})
+
+messages.push(`<knowledge-freshness timestamp="${timestamp}">
+📅 **Current Date:** ${dateString}
+
+⚠️ **Knowledge Freshness Warning:** Your training data has a cutoff date. Information about the following topics may be outdated or incomplete:
+- Latest AI models (e.g., Gemini 3 Flash, Claude Opus 4.5, GPT 5.2 were all recently released)
+- Frontier AI research and capabilities
+- Recent framework/library releases and breaking changes
+- Current best practices that emerged post-training
+
+**When working with cutting-edge tech:** Use WebSearch or WebFetch to verify current state before making recommendations.
+</knowledge-freshness>`)
+
+// ============================================================
 // DEFINITION OF DONE REMINDER
 // Always append verification requirements to every prompt
 // ============================================================
-messages.push(`<reminder type="done">
-**Definition of Done:** No code is complete until verified by automated test or log output.
-Treat this as production code: verification steps (tests/logs) are mandatory.
+messages.push(`<reminder type="done" priority="CRITICAL">
+🛑 **MANDATORY VERIFICATION GATE** 🛑
+
+You MUST NOT claim any code task is "done" or "complete" until you have:
+
+1. **RUN a test** → \`npm test\`, \`bun test\`, or the project's test command
+2. **OR RUN the code** → Execute it and show the output
+3. **OR CHECK logs** → Read actual log output proving it works
+
+❌ UNACCEPTABLE:
+- "The code should work now"
+- "I've implemented the fix"
+- "This will handle the error"
+- Moving to next task without verification output
+
+✅ REQUIRED:
+- Show test output: "Tests pass: ✓ 5/5"
+- Show execution output: "Output: { result: 'success' }"
+- Show log evidence: "Log shows: Connection established"
+
+**If you skip verification, you are FAILING the task.**
+Run the verification command NOW before claiming completion.
 </reminder>`)
 
 const output: HookJSONOutput = {

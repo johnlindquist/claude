@@ -13,7 +13,7 @@ import { readdir, stat } from "node:fs/promises"
 import { join } from "node:path"
 import { updateSessionStats, saveSessionStats } from "./src/stats"
 import { EXHAUSTIVE_MODE, TIMING, getProjectTmpDir } from "./src/config"
-import { alertTab } from "./src/io"
+import { setPaneWaiting } from "./src/io"
 
 const input = (await Bun.stdin.json()) as StopHookInput
 
@@ -91,22 +91,37 @@ try {
 }
 
 // --- 2. ACTIVE QUALITY GATE (TypeScript) ---
-const hasTsConfig = await Bun.file("tsconfig.json").exists()
-if (hasTsConfig) {
-    // Only check if git is dirty (files modified) to save time
-    const gitStatus = await Bun.$`git status --porcelain`.nothrow().quiet()
-    const gitOutput = gitStatus.stdout.toString().trim()
+// Skip tsc check for ~/.kenv (Kit scripts have their own type handling)
+const kenvPath = join(process.env.HOME || "", ".kenv")
+const isKenv = process.cwd() === kenvPath || process.cwd().startsWith(kenvPath + "/")
 
-    if (gitOutput.length > 0) {
+const hasTsConfig = await Bun.file("tsconfig.json").exists()
+if (hasTsConfig && !isKenv) {
+    // Get unstaged changes (modified but not staged)
+    const unstagedResult = await Bun.$`git diff --name-only`.nothrow().quiet()
+    const unstagedFiles = unstagedResult.stdout.toString().trim().split("\n").filter(Boolean)
+
+    // Get untracked files (new files not yet added)
+    const untrackedResult = await Bun.$`git ls-files --others --exclude-standard`.nothrow().quiet()
+    const untrackedFiles = untrackedResult.stdout.toString().trim().split("\n").filter(Boolean)
+
+    // Combine and filter for TypeScript files only
+    const allUnstagedFiles = [...unstagedFiles, ...untrackedFiles]
+    const tsFiles = allUnstagedFiles.filter(f => f.endsWith(".ts") || f.endsWith(".tsx"))
+
+    if (tsFiles.length > 0) {
         // Run typecheck silently
         const check = await Bun.$`bun tsc --noEmit`.nothrow().quiet()
 
         if (check.exitCode !== 0) {
             // Truncate output to prevent massive context bloat
-            const errors = check.stderr.toString().split("\n").slice(0, 10).join("\n")
+            const rawOutput = check.stderr.toString() || check.stdout.toString()
+            const errors = rawOutput.split("\n").slice(0, 15).join("\n")
             blockingReasons.push(
-                `QUALITY CHECK FAILED: TypeScript errors detected in your changes:\n\n${errors}\n\n` +
-                `Please fix these errors before yielding control.`
+                `QUALITY CHECK FAILED: TypeScript errors detected in unstaged files:\n` +
+                `Files checked: ${tsFiles.slice(0, 5).join(", ")}${tsFiles.length > 5 ? ` (+${tsFiles.length - 5} more)` : ""}\n\n` +
+                `${errors}\n\n` +
+                `Please fix these TypeScript errors before stopping.`
             )
         }
     }
@@ -141,8 +156,8 @@ if (blockingReasons.length > 0) {
     }
     console.log(JSON.stringify(output))
 } else {
-    // Alert WezTerm tab that Claude has stopped
-    alertTab('stop')
+    // Visual indicator: change pane background to waiting state
+    setPaneWaiting()
 
     // Allow stop
     const output: HookJSONOutput = { decision: undefined }

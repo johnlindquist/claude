@@ -38,11 +38,12 @@ if (!envFile) {
     process.exit(0)
 }
 
-// PHASE 1: Run git check, beads config check, worktree check in parallel
-const [gitResult, beadsDirExists, worktreeResult] = await Promise.all([
+// PHASE 1: Run git check, beads config check, worktree check, cass-memory check in parallel
+const [gitResult, beadsDirExists, worktreeResult, cassMemoryPlaybookExists] = await Promise.all([
     Bun.$`git rev-parse --is-inside-work-tree`.nothrow().quiet(),
     Bun.file(".beads/config.yaml").exists(),
     Bun.$`git worktree list`.nothrow().quiet(),
+    Bun.file(`${process.env.HOME}/.cass-memory/playbook.yaml`).exists(),
 ])
 const gitInitialized = gitResult.exitCode === 0
 
@@ -53,10 +54,12 @@ const beadsDaemonMode = isWorktreeSetup ? "disabled" : "enabled"
 
 logTime("git+beads+worktree check")
 
-// PHASE 2: Run git status and beads init in parallel (if needed)
+// PHASE 2: Run git status, beads init, and cass-memory init in parallel (if needed)
 let gitStatusOutput = ""
 let beadsInitialized = beadsDirExists
 let beadsAutoInitialized = false
+let cassMemoryInitialized = cassMemoryPlaybookExists
+let cassMemoryAutoInitialized = false
 
 const phase2Promises: Promise<void>[] = []
 
@@ -81,6 +84,18 @@ if (!beadsDirExists) {
             if (result.exitCode === 0) {
                 beadsInitialized = true
                 beadsAutoInitialized = true
+            }
+        })
+    )
+}
+
+// Initialize cass-memory if playbook doesn't exist
+if (!cassMemoryPlaybookExists) {
+    phase2Promises.push(
+        Bun.$`cm init`.nothrow().quiet().then(result => {
+            if (result.exitCode === 0) {
+                cassMemoryInitialized = true
+                cassMemoryAutoInitialized = true
             }
         })
     )
@@ -161,6 +176,8 @@ if (gitInitialized) statusParts.push("git: ✓")
 else statusParts.push("git: ✗")
 if (beadsInitialized) statusParts.push("beads: ✓")
 else statusParts.push("beads: ✗")
+if (cassMemoryInitialized) statusParts.push("cass-memory: ✓")
+else statusParts.push("cass-memory: ✗")
 if (isWorktreeSetup) statusParts.push("worktree: ✓ (daemon disabled)")
 if (exhaustiveMode) statusParts.push("exhaustive: ✓")
 contextParts.push(`<session-env>${statusParts.join(", ")}</session-env>`)
@@ -199,6 +216,11 @@ ${gitStatusOutput}
 // Notify if beads was auto-initialized
 if (beadsAutoInitialized) {
     contextParts.push(`<beads-init>✓ Beads auto-initialized for this project. Task tracking is now available.</beads-init>`)
+}
+
+// Notify if cass-memory was auto-initialized
+if (cassMemoryAutoInitialized) {
+    contextParts.push(`<cass-memory-init>✓ Cass-memory auto-initialized. Playbook created at ~/.cass-memory/playbook.yaml</cass-memory-init>`)
 }
 
 // Inject beads status overview if available
