@@ -85,7 +85,7 @@ Skill("skill-name")  # Load the skill, then follow its instructions
 | `repo` | Repository context |
 | `article` | Article generation |
 | `design` | Design tokens |
-| `gemini-image` | Image analysis |
+| `gemini-image` | Image analysis with Gemini or optional Atlas Cloud vision |
 
 ### Session Management
 | Skill | Purpose |

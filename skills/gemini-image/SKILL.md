@@ -1,11 +1,14 @@
 ---
 name: gemini-image
-description: Analyze images using Gemini's vision capabilities. Use for image analysis, text extraction from screenshots, and visual content understanding.
+description: Analyze images using Gemini or the optional Atlas Cloud vision provider. Use for image analysis, text extraction from screenshots, and visual content understanding.
 ---
 
 # Gemini Image Analysis
 
 Analyze images using Gemini Pro's vision capabilities.
+
+Gemini remains the default provider. Use the Atlas Cloud path only when the
+user requests Atlas Cloud or needs an OpenAI-compatible alternative.
 
 ## Prerequisites
 
@@ -14,7 +17,50 @@ pip install google-generativeai
 export GEMINI_API_KEY=your_api_key
 ```
 
+### Optional Atlas Cloud Provider
+
+The bundled Atlas client uses only the Python standard library:
+
+```bash
+export ATLASCLOUD_API_KEY=your_api_key
+```
+
+Atlas Cloud calls are billable. Before submitting, check the live catalog at
+`https://api.atlascloud.ai/api/v1/models`, report the selected model and its
+current price, and get explicit confirmation. Submit once; do not automatically
+retry a failed request.
+
 ## CLI Reference
+
+### Atlas Cloud Image Analysis
+
+Use the bundled client for a local image:
+
+```bash
+python skills/gemini-image/scripts/atlas_image.py screenshot.png \
+  --prompt "Describe this image in detail"
+```
+
+Pass multiple local images or HTTPS image URLs to compare them:
+
+```bash
+python skills/gemini-image/scripts/atlas_image.py before.png after.png \
+  --prompt "Compare these images and list the visible changes"
+```
+
+The default Atlas model is discovered from the live catalog as a multimodal
+OpenAI-compatible model. Override it only after confirming the replacement
+advertises image input and `openai.chat.completions` support:
+
+```bash
+python skills/gemini-image/scripts/atlas_image.py image.png \
+  --model qwen/qwen3-vl-235b-a22b-thinking \
+  --prompt "Extract all visible text"
+```
+
+The client sends exactly one `POST /v1/chat/completions` request and never
+retries. It accepts `ATLASCLOUD_API_KEY` or `ATLAS_CLOUD_API_KEY` and does not
+write image data or credentials to disk.
 
 ### Basic Image Analysis
 
